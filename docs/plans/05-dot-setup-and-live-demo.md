@@ -10,6 +10,16 @@
 4. Open A and B dashboards in adjacent tabs so the audience can see the competing quotes and seller proceeds. A presenter control changes only the current run. A judge without Dot uses an accessible form that exercises the same engine, with isolated sessions and a capped demo treasury.
 5. Verify the fallback in advance. If site tools are unavailable, try the normal page with Dot's browser interaction. If a judge uses the form unaided, label it as the browser flow. Do not represent a recorded or browser-only run as a live Dot tool call.
 
+## Presenter preflight
+
+Use Avalanche Fuji only (43113), the canonical Fuji test USDC, test AVAX for gas, and two mock eSIM stores. Configure the demo to reject any other network, token or seller. Use non-activating demo codes and isolated test inventory. Complete wallet funding, grant signatures, sign-in, site access and tool discovery before starting the stage timer.
+
+Load this context into the signed-in Dot session before rehearsal, substituting the three deployed public URLs and the verified public vault address:
+
+> Oldubitti demo oturumundasın. Alıcı sayfası [URL], iki test mağazası [A URL] ve [B URL], kasa [açık adres]. Fuji 43113 üzerinde yalnız test USDC kullan. Görev başı üst sınır 10, toplam yetki 20 test USDC; ekranın gösterdiği kalan bakiyeyi esas al. Yalnız kayıtlı A/B tekliflerini değerlendir. Satın alma isteği geldiğinde fulfill_purchase çağır, görevi takip et ve teslim koduyla makbuzu göster. Aynı istek tekrarlandığında mevcut görevi sorgula. Uygun teklif yoksa harcama yapma.
+
+**Stage acceptance:** After setup, one buyer instruction must lead to a delivered test code and a verified Fuji receipt without another presenter action. Record any platform confirmation as an intervention, even for testnet. Honor platform permission prompts. Try Dot first. If its supported workflow cannot meet this acceptance test, rehearse Grokbot on the same deployed buyer page or a supported tool connection, with identical limits and backend. Verify discovery, a read-only quote and then a complete one-instruction purchase on the actual account; Grokbot compatibility is unverified. If neither agent passes, report the measured path and use the browser or a clearly labeled recorded rehearsal. Only claim a hands-free live run for a path that passed.
+
 ## Turkish stage prompts
 
 Use the [purchase sequence](02-oldubitti-purchase-engine.md#successful-purchase) to follow the money on screen and the [seller recovery sequence](02-oldubitti-purchase-engine.md#seller-recovery) to rehearse both failure controls.

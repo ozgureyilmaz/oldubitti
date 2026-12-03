@@ -2,6 +2,8 @@
 
 Working stage outline. Start at slide 4 of the [presentation](../presentation/README.md). Adjust the sequence after observing the actual Dot prompt, any confirmation step, merchant responses and Fuji confirmation time.
 
+**Stage setup.** Preload the test-only environment and capped grant before the first instruction. Rehearse Dot first and Grokbot as the alternate. Choose the agent that completes the one-command test without an intervening presenter action. [Presenter preflight](../docs/plans/05-dot-setup-and-live-demo.md#presenter-preflight)
+
 | Moment | Presenter action | What the audience should see |
 | --- | --- | --- |
 | Set the task | Show the starting test balance. Tell Dot: “Almanya’da yedi gün için en az 5 GB internet al. Toplam 10 test USDC’yi geçme. Uygun seçeneklerden en hızlısını seç.” | A single task with the user's constraints; both mock stores return offers. |
