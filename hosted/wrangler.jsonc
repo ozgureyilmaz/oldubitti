@@ -15,8 +15,8 @@
     ]
   },
   "vars": {
-    "STORE_A_URL": "https://hizli-hat.solodot.io/",
-    "STORE_B_URL": "https://ekonomik-hat.solodot.io/"
+    "STORE_A_URL": "https://hizli-hat.solodot.workers.dev/",
+    "STORE_B_URL": "https://ekonomik-hat.solodot.workers.dev/"
   },
   "ratelimits": [
     {

@@ -1,8 +1,8 @@
 # Hosted Fuji rehearsal
 
 - [Oldubitti buyer](https://oldubitti.solodot.io/)
-- [Hızlı Hat mock eSIM store](https://hizli-hat.solodot.io/)
-- [Ekonomik Hat mock eSIM store](https://ekonomik-hat.solodot.io/)
+- [Hızlı Hat mock eSIM store](https://hizli-hat.solodot.workers.dev/)
+- [Ekonomik Hat mock eSIM store](https://ekonomik-hat.solodot.workers.dev/)
 
 The buyer and both shops run on separate Cloudflare Workers. Each seller has its own storefront, package and price. The storefronts link to Oldubitti for quotes and checkout. The buyer reads the deployed Fuji vault and serves general purchase requests. The two participating sellers simulate Germany eSIM inventory, ETA and delivery. Public visitors can compare offers and view the vault state. Each private agent invitation carries one purchase slot, capped at 10 test USDC, and can retrieve only its own orders. The vault enforces a shared 20 test USDC cap. The separate presenter invitation adds fault controls and shares the same vault cap.
 
@@ -25,7 +25,7 @@ The separate owner funding invitation is required for `POST /api/fund`. The firs
 
 ## Deployment and secrets
 
-Cloudflare authentication and the three custom-domain bindings are required. Build from the repository root with `NEXT_PUBLIC_OLDUBITTI_HOSTED=1 pnpm --filter @oldubitti/buyer build`. The hosted export goes to `apps/buyer/dist`. Deploy the buyer with `pnpm dlx wrangler@4.168.0 deploy --config hosted/wrangler.jsonc` and the stores with the two `hosted/wrangler.store-*.jsonc` configurations. The stores use a service binding to the buyer's aggregate seller stats.
+Build from the repository root with `NEXT_PUBLIC_OLDUBITTI_HOSTED=1 pnpm --filter @oldubitti/buyer build`. The hosted export goes to `apps/buyer/dist`. With Cloudflare authentication, deploy the buyer with `pnpm dlx wrangler@4.168.0 deploy --config hosted/wrangler.jsonc` and the stores with `hosted/wrangler.store-a.jsonc` and `hosted/wrangler.store-b.jsonc`. The stores use Cloudflare's free Worker hostnames as their main links and have custom-domain aliases. They use an internal service binding to read aggregate seller stats.
 
 The previous storefront links redirect to the new homes. Their redirect config is `hosted/wrangler.store-redirect.jsonc`, with `--env fast` and `--env value` for the two prior Workers.
 

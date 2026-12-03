@@ -6,14 +6,14 @@
       "name": "oldubitti-hizli-hat",
       "workers_dev": true,
       "preview_urls": false,
-      "vars": {"STORE_URL": "https://hizli-hat.solodot.io/"},
+      "vars": {"STORE_URL": "https://hizli-hat.solodot.workers.dev/"},
       "routes": [{"pattern": "oldubitti-hizli-hat.solodot.io", "custom_domain": true}]
     },
     "value": {
       "name": "oldubitti-ekonomik-hat",
       "workers_dev": true,
       "preview_urls": false,
-      "vars": {"STORE_URL": "https://ekonomik-hat.solodot.io/"},
+      "vars": {"STORE_URL": "https://ekonomik-hat.solodot.workers.dev/"},
       "routes": [{"pattern": "oldubitti-ekonomik-hat.solodot.io", "custom_domain": true}]
     }
   }

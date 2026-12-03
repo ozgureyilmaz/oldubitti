@@ -10,7 +10,7 @@ Oldubitti coordinates a bounded purchase of a product or service across independ
 | **Challenge / track** | Payments & Stablecoins |
 | **Short description** | One bounded purchase of a product or service, recoverable across a lost merchant reply or delivery response. |
 | **Repository** | https://github.com/ozgureyilmaz/oldubitti |
-| **Live demo** | [Buyer](https://oldubitti.solodot.io/) · [Hızlı Hat](https://hizli-hat.solodot.io/) · [Ekonomik Hat](https://ekonomik-hat.solodot.io/) |
+| **Live demo** | [Buyer](https://oldubitti.solodot.io/) · [Hızlı Hat](https://hizli-hat.solodot.workers.dev/) · [Ekonomik Hat](https://ekonomik-hat.solodot.workers.dev/) |
 | **Demo video** | Pending recording |
 | **Pitch deck** | N/A |
 | **Network** | OldubittiVault deployed on Avalanche Fuji (43113). Integration tests use a private Anvil node with the same chain ID. |
