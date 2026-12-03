@@ -11,15 +11,14 @@
 
 - [ ] Agentic commerce talebindeki değişimi gösteren tweetleri ve veri kaynaklarını paylaş. Sunumun “Neden şimdi?” bölümünde kullanacağımız her sayı için ilk kaynağı, ölçülen davranışı (ajan yönlendirmesi, tamamlanan sipariş veya harcama) ve karşılaştırılan dönemleri doğrulayalım. Oldubitti’nin çok satıcılı satın alma akışına doğrudan ihtiyaç gösteren kullanıcı örneklerini de [pilot bulgularıyla](docs/plans/06-scoring-pilot-and-submission.md) birlikte değerlendirelim.
 
-## Fuji cüzdanı ve faucet · şimdi yapılabilir
+## Fuji hazırlığı
 
-- [ ] **Demo cüzdanını hazırla.** Core’da yalnız bu proje için yeni bir test cüzdanı oluştur. Testnet modunda **Avalanche Fuji C-Chain** seç; zincir kimliği `43113`, RPC `https://api.avax-test.network/ext/bc/C/rpc`. Alıcı/sahip cüzdanının açık `0x…` adresini kopyala. Kurtarma kelimeleri ve imza anahtarları cüzdanda veya yerel gizli ayarlarda kalır. [Ağ ayarları](https://build.avax.network/academy/blockchain/x402-payment-infrastructure/04-x402-on-avalanche/02-network-setup)
-- [ ] **Gas için test AVAX al.** Builder Hub’a giriş yap (ilk kez kullanıyorsan hesap aç), Core cüzdanını bağla ve C-Chain bakiyene faucet’ten test AVAX geldiğini doğrula. Deploy, kullanıcı yetkilendirmesi ve `reserveTask` / `settleTask` işlemlerini gönderen adreslerde gas bulunmalı. Teknik kurulumda ayrı bir işlem gönderici adresi verilirse o Fuji adresine de test AVAX ayır. [Builder Hub faucet](https://build.avax.network/console/primary-network/faucet) · [Avalanche kılavuzu](https://build.avax.network/academy/avalanche-l1/avalanche-fundamentals/04-creating-an-l1/02a-claim-testnet-tokens)
-- [ ] **Satın alma bütçesi için test USDC al.** Circle’ın herkese açık faucet’inde `USDC → Avalanche Fuji` seç, alıcı cüzdanının adresini gir ve bakiyeyi kontrol et. Circle hesabı gerekmiyor. Yayımlanan limit adres ve ağ başına iki saatte 20 test USDC. İlk 20, tek demo kasasının başlangıç bütçesi; ücretli prova tekrarları için bakiyeyi önceden tamamla. Fuji test USDC kontratı `0x5425890298aed601595a70AB815c96711a31Bc65`. [Circle faucet](https://faucet.circle.com/) · [Fuji token kaydı](https://docs.0xgasless.com/x402/supported-chains/)
-
-## Kontrat çıktıktan sonra · sahne öncesi
-
-- [ ] **x402 fonlama ve harcama yetkisi.** Seçilen 0xGasless facilitator için hesap veya API anahtarı açma adımı yok. Deploy sonrası uygulamada ağın Fuji, alıcının kendi Oldubitti kasan ve tutarın 20 test USDC olduğunu kontrol et; x402 `exact` fonlama yetkisini test cüzdanında imzala. Kasa bakiyesi ve işlem makbuzu görününce iki demo satıcısı için görev başı 10, toplam en fazla 20 test USDC ve provayı kapsayan kısa bir süreyle ajan yetkisini onayla. [Facilitator API](https://docs.0xgasless.com/x402/facilitator-api/)
+- [x] Kasa sahibi MetaMask hesabını Avalanche Fuji C-Chain üzerinde doğruladı (43113).
+- [x] Sahip hesabında gas için test AVAX ve prova için 20 test USDC doğrulandı.
+- [x] OldubittiVault dağıtıldı. Kaynak kodu Sourcify ve gezginde doğrulandı. [Dağıtım makbuzu](https://testnet.snowtrace.io/tx/0x3534a882a43a739d414d91dc5f3f4499b8c6fd75aa70f11aa37630b96d5a97ad)
+- [ ] MetaMask’ta 20 test USDC için x402 fonlamasını incele. Hedef, dağıtılan `0x683E7e563e516F28dAD42d4929C89e11E32f4a75` kasası. Mevcut ödeme sonucunu aynı oturumdan kontrol et ve doğrulanmış makbuzu kaydet.
+- [ ] Ajanın test AVAX gas bakiyesini kontrol et. İki satıcıya yönelik yetkinin süre sonunu, görev başına 10 ve toplam 20 test USDC sınırını incele. İmzadan sonra zincirdeki yetkiyi doğrula. [Canlı prova ayarları](live-demo/hosted.md)
+- [ ] Sahne günü yetkinin kalan süresini, cüzdan gas bakiyesini ve kasanın harcanabilir bakiyesini yeniden kontrol et.
 
 ## Kişisel ajan ve demo
 
