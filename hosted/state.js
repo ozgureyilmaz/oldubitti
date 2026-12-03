@@ -117,6 +117,7 @@ export class VaultDemo extends DurableObject {
     } catch (error) {
       const status = error.status || (error.message === 'task not found' ? 404 :
         error.message.includes('already used') ? 409 : error instanceof RangeError ? 400 : 503);
+      if (operation === 'fund' && !error.status) console.warn('x402 funding RPC or storage failure', error.name, error.code);
       return {status, result:{error:status === 503 && !error.status ? 'Ağ durumu bekleniyor. Aynı isteği yeniden kontrol edin.' : error.message}};
     }
   }

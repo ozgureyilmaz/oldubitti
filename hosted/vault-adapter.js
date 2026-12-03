@@ -58,9 +58,9 @@ export function createVaultAdapter(db, account) {
   async function releaseEvent(taskId) {
     const first = (await client.getTransactionReceipt({hash:deployTx})).blockNumber;
     const latest = await client.getBlockNumber();
-    for (let end=latest; end >= first; end-=1800n) {
+    for (let end=latest; end >= first; end-=100n) {
       const [event] = await client.getContractEvents({address:vaultAddress,abi:vaultAbi,eventName:'TaskReleased',
-        args:{taskId},fromBlock:end-1799n > first ? end-1799n : first,toBlock:end,strict:true});
+        args:{taskId},fromBlock:end-99n > first ? end-99n : first,toBlock:end,strict:true});
       if (event) return event;
     }
     return null;

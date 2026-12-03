@@ -58,11 +58,19 @@ export async function validatePayment(header, payer, now = Math.floor(Date.now()
 }
 
 async function facilitatorCall(path, paymentPayload) {
-  const res = await fetch(facilitator+path,{
-    method:'POST', headers:{'content-type':'application/json'}, redirect:'error',
-    signal:AbortSignal.timeout(6500), body:JSON.stringify({x402Version:2,paymentPayload,paymentRequirements:terms})
-  });
-  return res.json();
+  try {
+    const res = await fetch(facilitator+path,{
+      method:'POST', headers:{'content-type':'application/json', accept:'application/json'}, redirect:'manual',
+      signal:AbortSignal.timeout(6500), body:JSON.stringify({x402Version:2,paymentPayload,paymentRequirements:terms})
+    });
+    if ((res.status >= 300 && res.status < 400) || res.status >= 500 ||
+        !res.headers.get('content-type')?.includes('application/json')) {
+      throw shortError(503, `x402 ${path} servisi yanıt veremedi (HTTP ${res.status}).`);
+    }
+    return await res.json();
+  } catch (error) {
+    throw error.status ? error : shortError(503, `x402 ${path} servisine bağlanılamadı.`);
+  }
 }
 
 async function checkReceipt(row, txHash) {
@@ -96,9 +104,9 @@ async function recover(row) {
   // An unconfirmed signature is valid for at most five minutes. In a later
   // retry, scan the original interval, plus a small finality margin.
   const end = latest < minBlock + 2400n ? latest : minBlock + 2400n;
-  for (let block = minBlock; block <= end; block += 400n) {
+  for (let block = minBlock; block <= end; block += 100n) {
     const logs = await client.getContractEvents({address:usdc,abi:usdcAbi,eventName:'AuthorizationUsed',
-      args:{authorizer:from,nonce},fromBlock:block,toBlock:block+399n < end ? block+399n : end,strict:true});
+      args:{authorizer:from,nonce},fromBlock:block,toBlock:block+99n < end ? block+99n : end,strict:true});
     if (logs.length) return checkReceipt(row,logs[0].transactionHash);
   }
   throw shortError(409,'İmza zincirde kullanılmış görünüyor. Makbuz başka bir ödeme yapılmadan incelenmeli.');
@@ -158,7 +166,9 @@ export function createFunding(store) {
       row = await remember({payment,fromBlock:String(block.number)});
     }
     let settled;
-    try { settled = await facilitatorCall('/settle',row.payment); } catch {}
+    try { settled = await facilitatorCall('/settle',row.payment); } catch (error) {
+      console.warn('x402 settlement attempt is pending', error.message);
+    }
     if (hashPattern.test(settled?.transaction ?? '') && (!settled.network || settled.network === network)) {
       row = await remember({...row,txHash:settled.transaction});
     }
