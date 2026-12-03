@@ -1,10 +1,10 @@
 # Hosted Fuji rehearsal
 
 - [Oldubitti buyer](https://oldubitti.solodot.io/)
-- [Hızlı Hat mock eSIM store](https://oldubitti-hizli-hat.solodot.io/)
-- [Ekonomik Hat mock eSIM store](https://oldubitti-ekonomik-hat.solodot.io/)
+- [Hızlı Hat mock eSIM store](https://hizli-hat.solodot.io/)
+- [Ekonomik Hat mock eSIM store](https://ekonomik-hat.solodot.io/)
 
-The buyer and the shops have independent Cloudflare Worker routes. The buyer reads the deployed Fuji vault and serves general purchase requests. The two participating sellers simulate Germany eSIM inventory, ETA and delivery. Public visitors can compare offers and view the vault state. Each private agent invitation carries one purchase slot, capped at 10 test USDC, and can retrieve only its own orders. The vault enforces a shared 20 test USDC cap. The separate presenter invitation adds fault controls and shares the same vault cap.
+The buyer and both shops run on separate Cloudflare Workers. Each seller has its own storefront, package and price. The storefronts link to Oldubitti for quotes and checkout. The buyer reads the deployed Fuji vault and serves general purchase requests. The two participating sellers simulate Germany eSIM inventory, ETA and delivery. Public visitors can compare offers and view the vault state. Each private agent invitation carries one purchase slot, capped at 10 test USDC, and can retrieve only its own orders. The vault enforces a shared 20 test USDC cap. The separate presenter invitation adds fault controls and shares the same vault cap.
 
 On December 3, all three sites loaded signed out at a 390 px viewport without horizontal overflow. The live API enforced separate invitation scopes, presenter-only fault modes and private delivery lookups. A WebMCP-enabled Chrome test invoked `get_quotes` against the hosted buyer. Grok Bot used its own browser to fetch both quotes and inspect both simulation labels and Fuji status. Dot's web workspace reported unavailable during this check. Fuji funding and authorized agent purchases await owner approval.
 
@@ -26,5 +26,7 @@ The separate owner funding invitation is required for `POST /api/fund`. The firs
 ## Deployment and secrets
 
 Cloudflare authentication and the three custom-domain bindings are required. Build from the repository root with `NEXT_PUBLIC_OLDUBITTI_HOSTED=1 pnpm --filter @oldubitti/buyer build`. The hosted export goes to `apps/buyer/dist`. Deploy the buyer with `pnpm dlx wrangler@4.168.0 deploy --config hosted/wrangler.jsonc` and the stores with the two `hosted/wrangler.store-*.jsonc` configurations. The stores use a service binding to the buyer's aggregate seller stats.
+
+The previous storefront links redirect to the new homes. Their redirect config is `hosted/wrangler.store-redirect.jsonc`, with `--env fast` and `--env value` for the two prior Workers.
 
 For the first setup, `node scripts/prepare-hosted-demo.mjs` creates private one-time provisioning files under `.oldubitti/hosted/` plus public test identities. Import `cloudflare-upload.json` with `wrangler secret bulk` against the buyer Worker. Use those same public identities when preparing the unsigned grant. Preserve the durable namespaces and existing signer identities during a running grant. The owner wallet is separate from the three Worker-held test signers.

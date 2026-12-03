@@ -7,7 +7,8 @@ export async function shopResponse(request, env, renderDashboard) {
   const result = stats?.ok ? await stats.json() : null;
   return new Response(request.method === 'HEAD' ? null : renderDashboard({
     sellerId:env.SELLER_ID, network:'fuji', stats:result?.stats ?? zeros, quotes:result?.quotes ?? 0,
-    statsAvailable:!env.BUYER || !!result
+    statsAvailable:!env.BUYER || !!result,
+    checkoutUrl:'https://oldubitti.solodot.io/?preset=esim'
   }), {headers:{
     'content-type':'text/html; charset=utf-8',
     'cache-control':'no-store',

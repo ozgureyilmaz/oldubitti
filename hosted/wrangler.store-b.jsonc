@@ -1,5 +1,5 @@
 {
-  "name": "oldubitti-ekonomik-hat",
+  "name": "ekonomik-hat",
   "main": "./store.js",
   "compatibility_date": "2026-12-03",
   "workers_dev": true,
@@ -9,7 +9,7 @@
   },
   "routes": [
     {
-      "pattern": "oldubitti-ekonomik-hat.solodot.io",
+      "pattern": "ekonomik-hat.solodot.io",
       "custom_domain": true
     }
   ],

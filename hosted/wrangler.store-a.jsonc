@@ -1,5 +1,5 @@
 {
-  "name": "oldubitti-hizli-hat",
+  "name": "hizli-hat",
   "main": "./store.js",
   "compatibility_date": "2026-12-03",
   "workers_dev": true,
@@ -9,7 +9,7 @@
   },
   "routes": [
     {
-      "pattern": "oldubitti-hizli-hat.solodot.io",
+      "pattern": "hizli-hat.solodot.io",
       "custom_domain": true
     }
   ],

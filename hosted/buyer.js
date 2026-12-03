@@ -62,14 +62,13 @@ export default {
       const role = principal?.role;
       const canPurchase = ['dot','grokbot','presenter'].includes(role);
       if (request.method === 'GET' && url.pathname === '/api/session') {
-        const suffix = env.STORE_DOMAIN;
         const checkout = canPurchase ? await state.api('checkout') : null;
         const chain = await status();
         return json({ready:false, ...checkout?.result, canPurchase, presenter:role === 'presenter',
           hosted:true, network:'fuji', checkout:canPurchase ? 'authorized' : 'preview',
           ...(canPurchase ? {vaultAddress, sessionId:principal.sessionId, free:chain.free, reserved:chain.reserved} : {}), chain, stores:[
-          {id:'A', url:'https://oldubitti-hizli-hat.' + suffix},
-          {id:'B', url:'https://oldubitti-ekonomik-hat.' + suffix}
+          {id:'A', url:env.STORE_A_URL},
+          {id:'B', url:env.STORE_B_URL}
         ]});
       }
       if (request.method === 'POST' && url.pathname === '/api/activate') {

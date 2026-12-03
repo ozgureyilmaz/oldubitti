@@ -1,0 +1,20 @@
+{
+  "main": "./store-redirect.js",
+  "compatibility_date": "2026-12-03",
+  "env": {
+    "fast": {
+      "name": "oldubitti-hizli-hat",
+      "workers_dev": true,
+      "preview_urls": false,
+      "vars": {"STORE_URL": "https://hizli-hat.solodot.io/"},
+      "routes": [{"pattern": "oldubitti-hizli-hat.solodot.io", "custom_domain": true}]
+    },
+    "value": {
+      "name": "oldubitti-ekonomik-hat",
+      "workers_dev": true,
+      "preview_urls": false,
+      "vars": {"STORE_URL": "https://ekonomik-hat.solodot.io/"},
+      "routes": [{"pattern": "oldubitti-ekonomik-hat.solodot.io", "custom_domain": true}]
+    }
+  }
+}

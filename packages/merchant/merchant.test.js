@@ -152,7 +152,11 @@ test('stores retain distinct product offer and only report their own records', a
   const a = await fixture(t), b = await fixture(t, 'B');
   await a.quote();
   const pageA = await a.dashboard(), pageB = await b.dashboard();
-  assert.match(pageA, /Hızlı Hat/); assert.match(pageA, /9,50/); assert.match(pageA, /3 saniye/);
-  assert.match(pageB, /Ekonomik Hat/); assert.match(pageB, /8,50/); assert.match(pageB, /8 saniye/);
+  assert.match(pageA, /<title>Hızlı Hat · Almanya eSIM<\/title>/);
+  assert.match(pageB, /<title>Ekonomik Hat · Almanya eSIM<\/title>/);
+  assert.match(pageA, /class="brand"[^>]+>.*Hızlı Hat<\/a>/);
+  assert.match(pageB, /class="brand"[^>]+>.*Ekonomik Hat<\/a>/);
+  assert.match(pageA, /9,50/); assert.match(pageA, /3 saniye/);
+  assert.match(pageB, /8,50/); assert.match(pageB, /8 saniye/);
   assert.match(pageA, /data-stat="quotes">1</); assert.match(pageB, /data-stat="quotes">0</);
 });

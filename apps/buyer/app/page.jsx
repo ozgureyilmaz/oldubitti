@@ -172,7 +172,11 @@ export default function Home() {
   }, []);
   useEffect(() => {
     let mounted = true;
-    if (HOSTED && new URLSearchParams(location.search).get("rehearsal") === "1") setShowInvite(true);
+    if (HOSTED) {
+      const params = new URLSearchParams(location.search);
+      if (params.get("rehearsal") === "1") setShowInvite(true);
+      if (params.get("preset") === "esim") setRequest(formFromRequirements(ESIM_PRESET));
+    }
     refreshSession()
       .then(async (currentSession) => {
         if (!mounted) return;
@@ -833,7 +837,7 @@ export default function Home() {
               </div>
               {store?.url && (
                 <a href={store.url} target="_blank" rel="noreferrer">
-                  Satıcı {id} paneli
+                  {sellerName(id)} mağazası
                 </a>
               )}
             </div>
