@@ -16,3 +16,19 @@ For jury interaction, keep two fresh trials available: reduce the budget to chan
 ## After each rehearsal
 
 Record the date, demo path used (Dot or jury browser), URLs, task ID, public transaction hash, request-to-code time, any manual intervention and the one change to make before the next run. Add screenshots only from completed runs. Keep delivery links and codes private. Use the clearest verified trial for the submission video and identify simulated telecom fulfillment on screen.
+
+## Local rehearsal · 3 December 2026
+
+Run `pnpm demo` after the build in the root README. The runner starts a private Anvil chain and three HTTP endpoints. The two merchant handlers in this runner share a Node process and use separate databases, keys and payout addresses. Each merchant also has a standalone process entry point. Restarting the whole runner starts a fresh drill.
+
+| Local test, fresh prefunded session each time | Completed / attempts | Median purchase request to returned code |
+|---|---:|---:|
+| 10 USDC, A normal | 5/5 | 45 ms |
+| 9 USDC, B eligible | 5/5 | 37 ms |
+| A rejects, B fulfills | 5/5 | 45 ms |
+| A accepts, acknowledgment lost | 5/5 | 39 ms |
+| Delivery response lost, same order resumed | 5/5 | 53 ms |
+
+These are repeated automated local HTTP trials. Timing starts at the purchase POST and includes delivery retries. The 3 s and 8 s estimates are simulated ranking inputs. In each of five unresolved-status trials, A retained the only attempt and neither seller received a payment. A separate short-deadline integration test checked automatic release of the unpaid reservation and the merchant hold.
+
+The ChatGPT in-app browser discovered all three site tools. A manual browser purchase returned A's test code and showed 10.50 free after 0.06 s on the page timer. Reloading preserved the code and balance. A second prepared purchase through `fulfill_purchase` with a 9 USDC ceiling returned B's code in 89 ms from invocation to tool result. `get_order` retrieved the same receipt and code. Setup preceded both timers. This run used the app's local browser tool connection. The presenter's natural-language Dot interaction, its confirmation time, a public Fuji receipt, and Grokbot are still unverified.

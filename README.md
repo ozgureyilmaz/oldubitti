@@ -1,269 +1,198 @@
 # Oldubitti
 
-**Oldubitti helps personal AI agents buy time-sensitive goods and services from multiple sellers within a user-defined budget on Avalanche.**
-
-<!-- Optional: a logo or a hero screenshot. Put images in docs/assets/. -->
-<!-- ![Screenshot](docs/assets/hero.png) -->
-
----
+Oldubitti buys a simulated travel eSIM from one of two merchants within a traveler's spending limit. When a seller goes silent, knowing whether it accepted the order matters more than finding the next offer.
 
 ## 1. At a glance
-
-<!-- The jury reads this table first. Every row is required unless it says optional. Use full URLs. -->
 
 | | |
 |---|---|
 | **Event** | DeFi Hackathon · 4Vision × Team1 Türkiye · 2–5 Dec 2026 · Arkhaus İstanbul |
 | **Challenge / track** | Payments & Stablecoins |
-| **Short description** | The planned Fuji demo uses two eSIM sellers. A funded task can pay one seller within the spending limit and record the platform fee onchain. |
+| **Short description** | One authorized eSIM purchase, recoverable across a lost merchant reply or delivery response. |
 | **Repository** | https://github.com/ozgureyilmaz/oldubitti |
-| **Live demo** | Pending deployment |
+| **Live demo** | Local rehearsal available. Public deployment pending. |
 | **Demo video** | Pending recording |
 | **Pitch deck** | N/A |
-| **Network** | Avalanche Fuji (43113) |
+| **Network** | Avalanche Fuji target (43113). Integration tests use a private Anvil node with the same chain ID. |
 | **L1 bonus claimed** | No |
-| **Tech stack** | Planned: Solidity, Foundry, TypeScript, Next.js and viem |
+| **Tech stack** | Solidity, Foundry, OpenZeppelin, viem, Node.js, SQLite, Next.js and React |
 | **Team** | Özgür Eryılmaz |
-| **Status** | Project setup and design |
+| **Status** | Local end-to-end purchase and delivery verified |
 
 ## 2. Event partner technologies
 
-<!--
-Avalanche is the partner of this event, and Avalanche Integration is 20% of
-the score. Describe the feature that relies on it, not just "we deployed on
-Avalanche". A project that would work the same on any EVM chain scores in the
-middle; that is fine if it is true. DT Cloud and Boundless support the event;
-list them if you used them.
--->
-
-**Partner(s) of this event:** Avalanche (main). DT Cloud and Boundless (supporters).
-
-**Did you use the partner's products?** TODO: Yes / No. If no, one line on why.
-
-**What Avalanche does in this product:** TODO: the feature that relies on it.
-
-**What you would lose on another EVM chain:** TODO: one or two concrete points, or "Nothing specific; we chose it because …".
-
-| Partner | Product | What it does in your project | How central is it? |
+| Partner | Product | Feature | Role |
 |---|---|---|---|
-| Avalanche | TODO: e.g. C-Chain, own L1, ICM, ICTT, Builder Console, Avalanche MCP | TODO: the feature that relies on it | TODO: Core (the project does not work without it) / Supporting / Minor |
-| TODO | TODO | TODO | TODO |
+| Avalanche | Fuji C-Chain RPC | The preparation tool checks network identity, the canonical Fuji USDC contract and gas/token balances. Deployment requires a funded test wallet. | Onchain settlement target; live read-only checks verified |
 
-**Bonus tasks attempted:** TODO: "L1 bonus" (details in section 3.3), or "None".
+The vault checks chain ID 43113 at construction. Seller signatures bind chain ID and verifying contract. The spending model uses standard EVM capabilities. No L1 bonus claimed.
 
 ## 3. Onchain deployments
 
-<!--
-Every contract the product uses and every transaction the demo shows, also
-listed in hackathon.json. scripts/check-submission.mjs checks each address for
-code, each deploy transaction for its date, each demo transaction for success,
-and the explorer for verified source. If your project deploys nothing, write
-"N/A" and one line on why (expect a low Avalanche Integration score).
--->
-
 ### 3.1 Contracts
 
-| Network | Contract / purpose | Address | Explorer link | Verified source |
-|---|---|---|---|---|
-| TODO: e.g. Avalanche Fuji | TODO | `0x…` | TODO | TODO: Yes / No |
+No public deployment recorded. The local runner deploys OldubittiVault and a six-decimal test token on a temporary Anvil node.
 
 ### 3.2 Transactions the demo shows
 
-| What happens | Network | Explorer link |
-|---|---|---|
-| TODO: e.g. user deposits 100 USDC into the vault | TODO | TODO |
+Public Fuji receipts are pending. Every local drill checks EVM logs and token balances. The local hashes belong only to that drill.
 
 ### 3.3 Own Avalanche L1
 
-<!-- Only if you claim the L1 bonus. Otherwise write "N/A: we run on C-Chain." -->
-
-| | |
-|---|---|
-| **Name / chain ID** | TODO |
-| **RPC URL** | TODO: must stay reachable through judging |
-| **Explorer** | TODO |
-| **Gas token, validators, allowlists** | TODO |
-| **Why not C-Chain** | TODO: the technical reason (own gas token, permissioned access, compliance, fee model, custom VM) |
+N/A. The target is Fuji C-Chain.
 
 ## 4. Built at the event
 
-<!--
-The project starts at kickoff (2 Dec 2026, 19:00 Istanbul). Code written
-before kickoff and existing projects are not accepted; the oldest project
-commit and every deployment must be after kickoff, and the judge tool checks.
-An idea you had earlier is fine. Open-source libraries, frameworks and
-starter kits are fine; list them. AI use is unlimited; say how you used it.
--->
-
-- **First commit of the project:** TODO: date and time, with timezone (after kickoff)
-- **Open-source libraries / starter kits:** [4Vision × Team1 Türkiye DeFi Hackathon template](https://github.com/Zireaelst/defi-hackathon-template).
-- **How you used AI:** OpenAI assisted with product planning and repository setup.
-
----
+- First project commit: 3 December 2026, 18:46:24 Istanbul time.
+- Built the vault, grant lifecycle, EIP-712 seller quotes, purchase engine, private mock delivery, buyer page, two merchant services and rehearsal runner.
+- Libraries and starter: 4Vision × Team1 Türkiye DeFi Hackathon template, Foundry, OpenZeppelin Contracts, viem, Next.js and React.
+- OpenAI assisted with planning, implementation, tests and browser rehearsal.
 
 ## 5. Problem
 
-TODO: Who has this problem, how they deal with it today, and why that is not good enough. Concrete beats general: one real scenario is better than three abstract claims.
+A traveler buying mobile data before a flight can retry when checkout stalls. If the seller already reserved the plan, switching immediately can buy two plans. Our first proposed user needs seven days of data in Germany with a firm spending limit. Traveler interviews are pending.
 
 ## 6. Solution
 
-TODO: What you built and how it solves the problem. Describe the user's path through the product step by step.
+1. Prepare a buyer-specific vault. The rehearsal starts with 20 test USDC, two approved sellers and a one-hour agent grant capped at 10 per task and 20 overall.
+2. Request at least 5 GB for seven days. The engine reserves the task budget once and compares signed offers by eligibility, estimated speed and total price.
+3. An explicit rejection permits fallback. A missing acknowledgment triggers a lookup at the original seller. An unresolved order stays pending. The merchant delivers its original non-activating code after verifying the vault's settlement log.
 
-1. TODO: The user does …
-2. TODO: The contract / system does …
-3. TODO: The result is …
-
-**What makes it different:** TODO: one or two points that set this apart from existing protocols.
-
-**Business model:** TODO: who pays, for what, how much.
+For A, the buyer pays 9.50, of which 9.00 reaches the seller and 0.50 reaches the platform. The proposed 0.25 buyer fee and 0.25 seller commission are pricing hypotheses. Operating costs and demand are unmeasured.
 
 ## 7. Demo
 
-<!-- Screenshots or GIFs of the real product. Put the files in docs/assets/. -->
+Run the commands in section 11. Open the buyer URL printed by the runner. Prepare the vault, select a cap and confirm the task. Reload the receipt to retrieve the same code. Each fresh browser session has a separate vault. The two merchant URLs expose counts and reconciled proceeds.
 
-TODO: Screenshots of the key screens.
+| Cap / scenario | Local result |
+|---|---|
+| 10 / normal | A wins. Free balance 10.50, reserved 0. |
+| 9 / normal | B wins at 8.50. |
+| 10 / A rejects | B delivers the only order accepted. |
+| 10 / A loses its acceptance reply | A delivers its original order. B receives zero. |
+| 10 / A's status stays unknown | Original task remains pending. B receives no order and nobody receives funds. |
+| 10 / missing delivery reply | Resume the paid task to obtain its original code. |
+| 8 / no eligible offer | No settlement. Background reconciliation releases the reserved funds at expiry. |
 
-<!-- ![Main screen](docs/assets/screenshot-1.png) -->
-
-**How to try it:** TODO: "do X - see Y" steps a judge can finish in under two minutes, plus any test wallet, faucet link or sample input they need. Never put real secrets or private keys here.
+The browser timeline measures the purchase request to displayed code. The integration suite separately times the local HTTP purchase through delivery. Seller ETA is simulated. Public-chain confirmation, platform confirmation and natural-language agent latency require a live trial.
 
 ## 8. Architecture
 
-**Planned hackathon demo.** One traveler request reaches two mock eSIM stores. Dot and the jury browser use the same purchase engine. The buyer funds a personal vault before shopping.
-
 ```mermaid
-flowchart TB
-    Buyer["Traveler"] -->|"Purchase request"| Dot["Dot personal agent"]
-    Buyer -->|"Try the same task"| UI["Jury browser"]
-    Dot -->|"Site tool"| Engine["Oldubitti purchase engine"]
-    UI --> Engine
-    Engine <-->|"Task and order state"| DB[("PostgreSQL")]
-    Engine <-->|"Quote, reserve, status, deliver"| A["Store A: fast"]
-    Engine <-->|"Quote, reserve, status, deliver"| B["Store B: economical"]
-    Wallet["Buyer wallet"] -->|"Fund once via x402 exact"| Vault["OldubittiVault on Fuji"]
-    Engine -->|"Reserve budget and settle winning quote"| Vault
-    Vault -->|"Net test USDC"| Seller["Winning seller wallet"]
-    Vault -->|"Fee in test USDC"| Platform["Oldubitti wallet"]
+flowchart LR
+    UI[Buyer browser or site tool] --> E[Purchase engine]
+    E <--> D[(Buyer task SQLite)]
+    E <--> A[Store A HTTP]
+    E <--> B[Store B HTTP]
+    A <--> DA[(A orders)]
+    B <--> DB[(B orders)]
+    E --> V[OldubittiVault]
+    V --> P[Winning seller and platform]
+    A -->|Verify event| V
+    B -->|Verify event| V
 ```
 
-The engine compares both quotes and tracks the winning reservation until it can return the code to the buyer. The vault checks the spending grant and signed quote, pays one seller and the platform, and releases unused funds. Each seller holds its own inventory and delivery records. The test code stays offchain.
-
-Follow the [successful purchase](docs/plans/02-oldubitti-purchase-engine.md#successful-purchase) and [seller recovery](docs/plans/02-oldubitti-purchase-engine.md#seller-recovery) sequences for the order of calls. The [vault plan](docs/plans/01-oldubitti-vault.md) specifies the onchain checks.
+| Component | Responsibility |
+|---|---|
+| Buyer | Session-bound tools and UI share one HTTP API. A request ID survives refresh. |
+| Engine | Persist buyer intent before external writes, pin an unresolved attempt, reconcile settlement and retry delivery. |
+| Merchants | Separate signers, authenticated APIs, payout wallets, databases and non-activating codes. |
+| Vault | Bind the reservation to one grant and terms hash. Close it before paying the winning seller and fixed platform address. |
 
 ### 8.1 Security and risks
 
-<!--
-Technical Execution & Security is 25% of the score. For each risk: does it
-apply, how is it handled, which test covers it. "N/A" plus a reason is a
-valid answer; an empty row is not.
--->
+| Path / risk | Handling | Evidence |
+|---|---|---|
+| Reserve more than available or granted | Account for simultaneous reservations and previous spend. | Foundry concurrent reservation, balance and grant limit tests |
+| Replay or modify settlement | One-way task state, expiring EIP-712 offer, seller/payout binding, per-vault domain. | Foundry duplicate, wrong domain and altered quote tests |
+| Partial payout or reentrancy | Set terminal state first, use a reentrancy guard and atomic SafeERC20 transfers. | First and second transfer failure rollback tests |
+| Withdraw reserved funds | Owner-only withdrawal bounded by token balance minus all reservations. | Withdrawal and unauthorized actor tests |
+| Release a live task or settle a revoked grant | Release after expiry or revocation. A grant generation change invalidates old authority. | Release timing, expiry and generation tests |
+| Invalid quote or stale price | Check both seller identity and signature, product constraints, safe integer amounts, deadline and budget. | Seller client validation and engine eligibility tests |
+| Duplicate order / lost delivery | Persist intent, attempt and merchant allocation, compare task-scoped payment before disclosing the code. | Concurrency, restart and HTTP integration tests |
+| Private delivery exposure | HTTP-only session cookie and buyer-scoped order lookup. Merchant dashboard shows aggregates. | Cross-buyer reads and cross-origin purchase rejection |
+| Decimals | Six-decimal integer accounting end to end. | Exact beneficiary balance deltas in Foundry and HTTP suite |
+| Lending, oracle or share inflation | No lending, oracle feed or pooled vault shares. | Single-owner budget accounting |
 
-| Risk | Applies? | How it is handled | Test |
-|---|---|---|---|
-| Reentrancy | TODO | TODO | TODO |
-| Oracle manipulation / stale prices | TODO | TODO | TODO |
-| Liquidation / insolvency / bad debt | TODO | TODO | TODO |
-| Access control (admin, upgrade, pause) | TODO | TODO | TODO |
-| Decimals and rounding | TODO | TODO | TODO |
-| Front-running / MEV | TODO | TODO | TODO |
-| First-depositor / share inflation (vaults) | TODO | TODO | TODO |
-
-**Static analysis:** TODO: e.g. `slither .` results, or "Not run".
+No independent contract audit or static-analysis report. Use only the canonical test token for the public rehearsal.
 
 ## 9. Tech stack
 
-| Layer | Technology | Why this choice |
-|---|---|---|
-| Contracts | TODO: e.g. Solidity, Foundry, OpenZeppelin | TODO |
-| Frontend | TODO | TODO |
-| Backend / indexing | TODO | TODO |
-| Oracles / data | TODO | TODO |
-| AI / ML | TODO: model, provider, framework, or "N/A" | TODO |
-| Blockchain | TODO: network, language, tooling | TODO |
+| Layer | Implementation |
+|---|---|
+| Contracts | Solidity and OpenZeppelin, Foundry tests |
+| Frontend | Next.js static export and React |
+| Services | Node.js ESM, node:sqlite and viem |
+| Test network | Local Anvil. Read-only Fuji checks and unsigned transaction preparation |
+| Agent integration | WebMCP on the buyer page; the backend deterministically chooses an eligible seller |
 
 ## 10. AI and agents
 
-<!-- If your project has no AI component, write "N/A". -->
-
-- **Model(s) and provider:** TODO
-- **What the AI decides on its own:** TODO: which decisions the agent takes without a human, and which still need one.
-- **Tools / onchain actions available to the agent:** TODO, with their limits (spending caps, allowlists, session keys).
-- **Agent loop:** TODO: how it observes, decides and acts, and how often.
-- **Guardrails:** TODO: limits, validations, human approval steps, what happens when the model is wrong.
+The page exposes `get_quotes`, `fulfill_purchase` and `get_order`. Tool calls and button clicks use the session-bound HTTP service. The purchase tool uses the preconfigured cap and approved sellers. The hosting platform controls its own prompts. Local tool rehearsal is distinct from a natural-language Dot-to-Fuji trial. Grokbot rehearsal is pending.
 
 ## 11. Getting started
 
-<!--
-Never put real API keys, private keys, seed phrases or passwords anywhere in
-this repo. Name the services someone needs an account for; they bring their own.
--->
+Use Node 22.13+ with node:sqlite, pnpm 10.23 and Foundry (forge, anvil). From the repository root:
 
-**Prerequisites:** TODO: runtimes and versions (e.g. Node.js 22+, Foundry), and a wallet with Fuji test AVAX from https://build.avax.network/console/primary-network/faucet.
-
-```bash
-git clone TODO: your repo URL
-cd TODO: repo folder
-cp .env.example .env   # then add your own keys
-TODO: install command
-TODO: run command
+```sh
+pnpm install --frozen-lockfile
+npm ci --prefix contracts
+pnpm build
+pnpm test
+pnpm demo
 ```
 
-**Environment variables:** variable names and what they are for. Values stay in your own `.env`, which is never committed.
+Open the printed loopback URL. Setup and purchase use a new disposable local blockchain. No user wallet is needed. The complete runner resets the chain and sessions on exit. The individual services persist their own records on disk during a run. The production-target setup uses a user-controlled signer. [Fuji preparation and signing](live-demo/fuji.md)
 
-| Variable | Required | What it is for |
-|---|---|---|
-| `FUJI_RPC_URL` | Yes | Fuji RPC endpoint |
-| `PRIVATE_KEY` | Only to deploy | Fuji-only deployer key |
-| TODO | Yes / No | TODO |
+The local runner generates disposable credentials. For standalone merchants each service needs its own settings. [Merchant launch instructions](packages/merchant/README.md)
 
-**Tests:** TODO: how to run them and what they cover, e.g. `forge test` → every function that moves funds.
+| Variable | Scope |
+|---|---|
+| FUJI_RPC_URL | Fuji endpoint for the standalone merchant verifier |
+| TRUSTED_VAULT | Verified Fuji contract address trusted by that merchant |
+| DATABASE_PATH | Merchant's private persistent SQLite file |
+| SELLER_PRIVATE_KEY | Test-only quote signer, kept in the merchant process |
+| SELLER_PAYOUT | Authorized public payout address for this merchant |
+| MERCHANT_TOKEN | Separate backend credential per merchant |
+| PORT | Optional standalone merchant port |
 
 ## 12. Project structure
 
 ```text
-TODO: a short tree of the important folders and files, e.g.
-.
-├── contracts/      Solidity contracts, tests and deploy scripts
-├── app/            frontend
-├── hackathon.json  facts for the jury and the judge tool
-└── docs/           diagrams and screenshots
+apps/buyer/           Buyer page and WebMCP tools
+apps/store-{a,b}/     Standalone merchant entry points
+packages/protocol/    Common requirements hash and typed quote
+packages/engine/      Durable purchase state and tests
+packages/merchant/    Merchant HTTP service, settlement verifier and tests
+contracts/            Vault and Foundry tests
+demo/                 Local chain, session server and integration tests
+scripts/              Read-only Fuji checks and unsigned transaction preparation
 ```
 
 ## 13. What works, what does not
 
-<!-- We want a real, live product. Mock data only for a feature that cannot run live yet, and always declared here and in hackathon.json → mocked. Claiming mocked parts as real costs more than declaring them. -->
-
-| Feature | Status | Notes |
+| Feature | Status | Evidence or limitation |
 |---|---|---|
-| TODO | ✅ Working / 🟡 Partial / 🧪 Mocked / ❌ Not started | TODO |
+| Reservation, single settlement, split and release | Working locally | Real contract execution on Anvil using a mock ERC-20 |
+| Seller fallback, ambiguous acceptance and delivery recovery | Working locally | HTTP suite checks all three outcomes against balances |
+| eSIM offers, ETA, inventory and codes | Mock | Independent simulated merchants. Codes do not activate service. |
+| Buyer site tools | Local rehearsal | Called all three in the ChatGPT in-app browser. A 9-USDC cap selected B and returned its code in 89 ms from tool invocation. Reading the order returned the same code and receipt. Single local trial, excluding setup. |
+| Fuji | Read-only preflight | USDC registry, chain ID and token decimals checked. Deployment, transfer, grant, purchase and explorer verification pending. |
+| x402 funding | Planned | Local fixture mints test tokens; unsigned Fuji funding uses a direct transfer. |
+| Hosting and agent rehearsal | Pending | No stable public URLs or verified Dot/Grokbot-to-Fuji purchase yet. |
 
-**Known limitations:** TODO
-
-**Next steps:** TODO: what you would build in the next 3 months, and what you need for it.
+SQLite and process ownership currently target a single host. Multi-replica operation needs a shared transactional store and recoverable worker claims. The local runner's session routing is ephemeral. Public judging requires durable session-to-vault binding, a bounded treasury, HTTPS and persistent service storage. An actual payment with prolonged delivery failure requires support and an explicit refund policy.
 
 ## 14. Team
 
-| Name | Role in this project | GitHub | Contact (X / LinkedIn) |
-|---|---|---|---|
-| TODO | TODO | TODO | TODO |
-
-**After the hackathon:** TODO: will you keep building, and how much time can the team give it?
+| Name | Role | GitHub |
+|---|---|---|
+| Özgür Eryılmaz | Solo builder | [ozgureyilmaz](https://github.com/ozgureyilmaz) |
 
 ## 15. Anything else
 
-<!--
-Free space. Anything the jury should know that did not fit above: user
-interviews, research, market size, extra demos, lessons learned, answers to
-the questions judges usually ask (HACKATHON.md, Procedure step 6). Use
-whatever format you like, or delete the section.
--->
-
-TODO: or delete this section.
+Pilot participation, distribution economics and conversion remain unmeasured. [Rehearsal and pilot plan](docs/plans/06-scoring-pilot-and-submission.md)
 
 ## 16. License
 
 [MIT](LICENSE).
-
----
-
-<sub>Built at the DeFi Hackathon by 4Vision × Team1 Türkiye. Started from the DeFi Hackathon template, based on the <a href="https://github.com/Team1-Turkiye/hackathon-template">Team1 Türkiye hackathon template</a>.</sub>

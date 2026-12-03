@@ -26,6 +26,9 @@
   "l1": null,
   "deployments": [],
   "demoTransactions": [],
-  "mocked": [],
-  "aiTools": "OpenAI assisted with product planning and repository setup."
+  "mocked": [
+    "Local rehearsal uses an Anvil node and a mock six-decimal ERC-20.",
+    "Both eSIM merchants, their inventory, delivery estimates and non-activating codes are simulated."
+  ],
+  "aiTools": "OpenAI assisted with design, implementation, tests and local browser rehearsal."
 }

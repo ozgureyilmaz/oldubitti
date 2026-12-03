@@ -32,3 +32,8 @@ artifacts/
 
 # Local research and participant notes
 /context/
+
+# Private local rehearsal state
+.oldubitti/
+*.sqlite
+*.sqlite-*

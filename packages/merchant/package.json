@@ -1,0 +1,18 @@
+{
+  "name": "@oldubitti/merchant",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./serve": "./serve.js",
+    "./rpc": "./rpc.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@oldubitti/protocol": "workspace:*",
+    "viem": "^2.47.0"
+  }
+}

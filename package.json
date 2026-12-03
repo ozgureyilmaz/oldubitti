@@ -1,0 +1,21 @@
+{
+  "name": "oldubitti",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.23.0",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "pnpm --filter @oldubitti/buyer build && forge build --root contracts",
+    "test": "pnpm -r --if-present test && forge test --root contracts && node --test demo/*.test.mjs",
+    "demo": "node demo/start.mjs",
+    "test:e2e": "node --test demo/flow.test.mjs"
+  },
+  "dependencies": {
+    "@oldubitti/protocol": "workspace:*",
+    "@oldubitti/engine": "workspace:*",
+    "@oldubitti/merchant": "workspace:*",
+    "viem": "^2.47.0"
+  }
+}
