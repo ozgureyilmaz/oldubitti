@@ -12,6 +12,8 @@
 
 ## Turkish stage prompts
 
+Use the [purchase sequence](02-oldubitti-purchase-engine.md#successful-purchase) to follow the money on screen and the [seller recovery sequence](02-oldubitti-purchase-engine.md#seller-recovery) to rehearse both failure controls.
+
 | Prompt or intervention | Visible result |
 | --- | --- |
 | “Dot, Almanya’da yedi gün kullanabileceğim en az 5 GB internet al. Tüm ücretler dahil 10 test USDC’yi geçme. Uygun seçeneklerden en hızlısını seç.” | A wins, one code arrives, 9.50 is debited. |

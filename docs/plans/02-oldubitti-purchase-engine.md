@@ -11,6 +11,81 @@
 5. Retrieve delivery after settlement. A lost delivery response retries against the same seller order. If fulfillment remains unavailable after payment, show a paid, undelivered support case with receipt. The baseline includes recovery and expiry release; post-settlement reimbursement would require its own transaction and evidence.
 6. Render a single buyer timeline with both quotes, selection reason, amount reserved, seller net, platform fee, free balance and explorer link. Persist timestamps for task creation, quote responses, order reservation, chain confirmation and delivery. The buyer alone can view their test code.
 
+## Successful purchase
+
+The planned trial starts with 20 test USDC in the buyer's vault. Germany, seven days and at least 5 GB are required. With a 10 USDC cap and speed priority, the engine chooses A.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Buyer
+    participant Dot
+    participant E as Oldubitti engine
+    participant A as Store A
+    participant B as Store B
+    participant V as Fuji vault
+    Buyer->>Dot: Buy the fastest qualifying package within 10 USDC
+    Dot->>E: fulfill_purchase(requirements, requestId)
+    E->>E: Persist taskId for this buyer and requestId
+    E->>V: reserveTask(taskId, termsHash, cap, expiry)
+    V-->>E: 10 USDC reserved
+    par Request both quotes
+        E->>A: quote(taskId, terms)
+        A-->>E: Signed quote, 9.50 total, 3 seconds
+    and
+        E->>B: quote(taskId, terms)
+        B-->>E: Signed quote, 8.50 total, 8 seconds
+    end
+    E->>A: reserve(taskId, attemptA, quoteA)
+    A->>A: Persist reservation and allocate test code
+    A-->>E: Accepted, orderA
+    E->>V: settleTask(taskId, signedQuoteA)
+    V->>V: Verify and close task, pay A 9.00 and platform 0.50
+    V-->>E: Confirmed receipt, unused 0.50 released
+    E->>A: deliver(orderA, receipt)
+    A-->>E: Original test code
+    E-->>Dot: Delivery link, total and receipt
+    Dot-->>Buyer: Package ready, 10.50 USDC available
+```
+
+## Seller recovery
+
+The same task and budget survive a seller failure. A definitive rejection permits a new attempt. A timeout alone leaves the first attempt unresolved.
+
+```mermaid
+sequenceDiagram
+    participant E as Oldubitti engine
+    participant A as Store A
+    participant B as Store B
+    participant V as Fuji vault
+    E->>A: reserve(taskId, attemptA, quoteA)
+    alt A definitively rejects before allocation
+        A-->>E: Rejected, no order
+        E->>B: reserve(taskId, attemptB, validQuoteB)
+        B-->>E: Accepted, orderB
+        E->>V: Settle B against original task
+        V-->>E: Confirmed B payout
+        E->>B: deliver(orderB, receipt)
+        B-->>E: B test code
+    else Reply lost after A persists its reservation
+        A->>A: Save orderA and test code
+        Note over E,A: No acknowledgement reaches the engine
+        E->>A: status(taskId, attemptA)
+        A-->>E: Accepted, orderA
+        E->>V: Settle A against original task
+        V-->>E: Confirmed A payout
+        E->>A: deliver(orderA, receipt)
+        A-->>E: A test code
+    else A status stays unknown
+        E->>A: status(taskId, attemptA)
+        Note over E,B: Task pending, no purchase attempt at B
+        opt Task expires while still unpaid
+            E->>V: releaseExpiredTask(taskId)
+            V-->>E: Unpaid reservation released
+        end
+    end
+```
+
 ## Cross-service contract
 
 | Operation | Required result |

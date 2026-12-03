@@ -129,30 +129,26 @@ TODO: Screenshots of the key screens.
 
 ## 8. Architecture
 
-<!--
-Edit the diagram below (GitHub renders Mermaid). Show the real components
-and the real data flow: frontend, wallet, contracts, oracles, backend or
-indexer, AI model calls, other protocols.
--->
+**Planned hackathon demo.** One traveler request reaches two mock eSIM stores. Dot and the jury browser use the same purchase engine. The buyer funds a personal vault before shopping.
 
 ```mermaid
-flowchart LR
-    User([User]) --> Frontend[TODO: Frontend]
-    Frontend --> Wallet[TODO: Wallet]
-    Wallet --> Contracts[(TODO: Contracts on Fuji / L1)]
-    Contracts --> Oracle[TODO: Oracle / price feed]
-    Frontend --> Backend[TODO: Backend / indexer, if any]
+flowchart TB
+    Buyer["Traveler"] -->|"Purchase request"| Dot["Dot personal agent"]
+    Buyer -->|"Try the same task"| UI["Jury browser"]
+    Dot -->|"Site tool"| Engine["Oldubitti purchase engine"]
+    UI --> Engine
+    Engine <-->|"Task and order state"| DB[("PostgreSQL")]
+    Engine <-->|"Quote, reserve, status, deliver"| A["Store A: fast"]
+    Engine <-->|"Quote, reserve, status, deliver"| B["Store B: economical"]
+    Wallet["Buyer wallet"] -->|"Fund once via x402 exact"| Vault["OldubittiVault on Fuji"]
+    Engine -->|"Reserve budget and settle winning quote"| Vault
+    Vault -->|"Net test USDC"| Seller["Winning seller wallet"]
+    Vault -->|"Fee in test USDC"| Platform["Oldubitti wallet"]
 ```
 
-**Components**
+The engine compares both quotes and tracks the winning reservation until it can return the code to the buyer. The vault checks the spending grant and signed quote, pays one seller and the platform, and releases unused funds. Each seller holds its own inventory and delivery records. The test code stays offchain.
 
-| Component | Responsibility | Tech |
-|---|---|---|
-| TODO | TODO | TODO |
-
-**Key flows:** TODO: walk through the most important transaction end to end, e.g. "When the user deposits, the vault reads the price from X, mints shares and …"
-
-**Design decisions:** TODO: the two or three choices that shaped the system and why you made them.
+Follow the [successful purchase](docs/plans/02-oldubitti-purchase-engine.md#successful-purchase) and [seller recovery](docs/plans/02-oldubitti-purchase-engine.md#seller-recovery) sequences for the order of calls. The [vault plan](docs/plans/01-oldubitti-vault.md) specifies the onchain checks.
 
 ### 8.1 Security and risks
 

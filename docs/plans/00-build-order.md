@@ -4,6 +4,8 @@
 
 A traveler gives Dot one job: get seven days of mobile data in Germany, at least 5 GB, within 10 test USDC. Two sellers can fulfill it. The traveler authorizes a single purchase. The hard decision comes when the preferred seller goes silent: switching is correct after a definitive rejection, but could buy a second package if the first reservation actually succeeded.
 
+[Architecture diagram](../../README.md#8-architecture) · [Purchase sequence](02-oldubitti-purchase-engine.md#successful-purchase) · [Recovery sequence](02-oldubitti-purchase-engine.md#seller-recovery)
+
 ## What each system owns
 
 | System | Responsibility | Evidence to collect |
