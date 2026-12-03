@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomUUID } from 'node:crypto';
-import { normalizeRequirements, hashTerms } from '@oldubitti/protocol';
+import { normalizeRequirements, hashTerms, readStoredTerms } from '@oldubitti/protocol';
 
 const hash = (value) => `0x${createHash('sha256').update(value).digest('hex')}`;
 const key = (buyerId, requestId) => hash(JSON.stringify([buyerId, requestId]));
@@ -9,8 +9,8 @@ const integer = (value) => Number.isSafeInteger(value) && value >= 0;
 const terminal = new Set(['delivered', 'rejected', 'expired']);
 
 /** Local, single-host durable engine. Never share this SQLite file over a network filesystem. */
-export function createEngine({ dbPath, sellers, vault, now = () => Date.now() }) {
-  if (!dbPath || !Array.isArray(sellers) || !vault) throw new Error('dbPath, sellers and vault are required');
+export function createEngine({ dbPath, sellers, vault, validateOffer, now = () => Date.now() }) {
+  if (!dbPath || !Array.isArray(sellers) || !vault || typeof validateOffer !== 'function') throw new Error('dbPath, sellers, vault and validateOffer are required');
   const sellerMap = new Map(sellers.map((seller) => [seller.id, seller]));
   if (sellerMap.size !== sellers.length) throw new Error('duplicate seller id');
   const db = new DatabaseSync(dbPath);
@@ -50,11 +50,18 @@ export function createEngine({ dbPath, sellers, vault, now = () => Date.now() })
     return result;
   };
   const qualified = (q, sellerId, s, input) => {
+    if (q?.status === 'rejected' && typeof q.reason === 'string' && q.reason.length > 0 && q.reason.length <= 200 && !/[\x00-\x1f\x7f]/.test(q.reason)) return q.reason;
     if (!q || q.sellerId !== sellerId || q.taskId !== s.taskId || q.termsHash !== s.termsHash) return 'identity or terms mismatch';
-    if (q.country !== input.requirements.country || !integer(q.days) || q.days < input.requirements.days || !integer(q.dataGB) || q.dataGB < input.requirements.dataGB) return 'requirements not met';
-    if (!integer(q.sellerNet) || !integer(q.platformFee) || !Number.isSafeInteger(q.sellerNet + q.platformFee) || q.sellerNet + q.platformFee > input.cap) return 'budget exceeded or invalid amount';
+    if ((!q.product || q.product.category !== input.requirements.category) && !(input.legacyProduct && !q.product)) return 'product category mismatch';
+    if (!integer(q.sellerNet) || q.sellerNet === 0 || !integer(q.platformFee) || !Number.isSafeInteger(q.sellerNet + q.platformFee) || q.sellerNet + q.platformFee > input.cap) return 'budget exceeded or invalid amount';
     if (!integer(q.expiry) || q.expiry <= Math.floor(now() / 1000) || !integer(q.etaSeconds) || !q.signature || !q.seller || !q.payout) return 'expired or invalid quote';
-    return null;
+    if (input.requirements.maxDeliverySeconds !== undefined && q.etaSeconds > input.requirements.maxDeliverySeconds) return 'delivery too slow';
+    try {
+      const verdict = validateOffer({ requirements: clone(input.requirements), quote: clone(q), sellerId, termsVersion:input.termsVersion });
+      if (verdict === true) return null;
+      if (typeof verdict === 'string' && verdict.length > 0 && verdict.length <= 200 && !/[\x00-\x1f\x7f]/.test(verdict)) return verdict;
+    } catch {}
+    return 'requirements not met';
   };
   async function run(s, input, owner) {
     const common = { buyerId: input.buyerId, taskId: s.taskId };
@@ -120,7 +127,7 @@ export function createEngine({ dbPath, sellers, vault, now = () => Date.now() })
       if (input.expiry <= Math.floor(now()/1000)) { event(s, 'expiry_reconciliation_pending'); persist(); return; }
       const quotes = await Promise.all(sellers.map(async (seller) => {
         const requestedAt = stamp();
-        const q = await call(seller.quote.bind(seller), { ...common, requirements: input.requirements, termsHash: s.termsHash, cap: input.cap, expiry: input.expiry, scenario: input.scenario });
+        const q = await call(seller.quote.bind(seller), { ...common, requirements: input.requirements, termsVersion: input.termsVersion, termsHash: s.termsHash, cap: input.cap, expiry: input.expiry, scenario: input.scenario });
         return { sellerId: seller.id, requestedAt, receivedAt: stamp(), quote: q, rejection: qualified(q, seller.id, s, input) };
       }));
       s.quotes = quotes; event(s, 'quotes_received', { quotes: quotes.map(({sellerId, rejection}) => ({sellerId, rejection})) });
@@ -175,7 +182,7 @@ export function createEngine({ dbPath, sellers, vault, now = () => Date.now() })
       const a = s.attempts.at(-1), seller = sellerMap.get(a.sellerId);
       if (!seller) return;
       const d = await call(seller.deliver.bind(seller), { ...common, attemptId: a.attemptId, orderId: a.orderId, receipt: s.receipt, scenario: input.scenario });
-      if (typeof d.code === 'string' && d.code.length) { s.delivery = d; s.status = 'delivered'; s.completedAtMs = now(); event(s, 'delivered', { sellerId: a.sellerId }); }
+      if ((typeof d.kind === 'string' && d.kind.length && typeof d.value === 'string' && d.value.length) || (typeof d.code === 'string' && d.code.length)) { s.delivery = d; s.status = 'delivered'; s.completedAtMs = now(); event(s, 'delivered', { sellerId: a.sellerId }); }
       else event(s, 'delivery_pending', { sellerId: a.sellerId });
       persist();
     }
@@ -198,7 +205,11 @@ export function createEngine({ dbPath, sellers, vault, now = () => Date.now() })
       try {
         row = rowFor(buyerId, taskId);
         const state = JSON.parse(row.state_json);
-        await run(state, JSON.parse(row.input_json), owner);
+        const storedInput = JSON.parse(row.input_json);
+        const {digest,...terms} = readStoredTerms(storedInput.requirements,storedInput.termsVersion);
+        if (digest !== state.termsHash) throw new Error('stored task terms hash mismatch');
+        Object.assign(storedInput,terms);
+        await run(state, storedInput, owner);
         return result(state);
       } finally { db.prepare('UPDATE tasks SET owner = NULL, owner_pid = NULL WHERE task_id = ? AND owner = ?').run(taskId, owner); }
     })();
@@ -208,13 +219,14 @@ export function createEngine({ dbPath, sellers, vault, now = () => Date.now() })
   async function fulfill({ buyerId, requestId, requirements, cap, expiry, scenario = null }) {
     if (typeof buyerId !== 'string' || !buyerId || typeof requestId !== 'string' || !requestId || !integer(cap) || !cap || !integer(expiry)) throw new Error('invalid purchase input');
     const normalized = normalizeRequirements(requirements);
-    const input = { buyerId, requestId, requirements: normalized, cap, expiry, scenario };
+    const input = { buyerId, requestId, requirements: normalized, cap, expiry, scenario, termsVersion: 'canonical-v2' };
     const taskId = key(buyerId, requestId), termsHash = hashTerms(normalized);
     const state = { taskId, termsHash, status: 'created', createdAtMs: now(), quotes: [], attempts: [], timeline: [] };
     event(state, 'task_created');
     db.prepare('INSERT OR IGNORE INTO tasks(task_id,buyer_id,request_id,input_json,state_json) VALUES(?,?,?,?,?)').run(taskId, buyerId, requestId, JSON.stringify(input), JSON.stringify(state));
     const row = rowFor(buyerId, taskId);
     const existing = row && JSON.parse(row.input_json);
+    if (existing) { existing.requirements = normalizeRequirements(existing.requirements); existing.termsVersion = input.termsVersion; }
     if (!existing || JSON.stringify({...existing, expiry: 0}) !== JSON.stringify({...input, expiry: 0})) throw new Error('requestId already used with different input');
     return resume({ buyerId, taskId });
   }

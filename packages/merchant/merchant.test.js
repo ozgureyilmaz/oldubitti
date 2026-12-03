@@ -15,7 +15,7 @@ const receipt = { txHash: `0x${'56'.repeat(32)}` };
 
 async function fixture(t, sellerId = 'A') {
   const dir = await mkdtemp(join(tmpdir(), 'oldubitti-merchant-'));
-  const config = { sellerId, privateKey, payout, dbPath: join(dir, 'orders.sqlite'), bearerToken: token, verifySettlement: async ({ txHash }) => txHash === receipt.txHash, verifyRelease: async ({ txHash }) => txHash === `0x${'99'.repeat(32)}` };
+  const config = { sellerId, network: 'local-anvil', privateKey, payout, dbPath: join(dir, 'orders.sqlite'), bearerToken: token, verifySettlement: async ({ txHash }) => txHash === receipt.txHash, verifyRelease: async ({ txHash }) => txHash === `0x${'99'.repeat(32)}` };
   let server, base;
   async function start() {
     server = createMerchantServer(config);
@@ -43,7 +43,7 @@ test('reject is durable and creates no allocation; another seller can accept', a
   assert.deepEqual((await a.post('/reserve', request)).body, { status: 'rejected' });
   await a.restart();
   assert.deepEqual((await a.post('/reserve', { ...request, scenario: 'normal' })).body, { status: 'rejected' });
-  assert.match(await a.dashboard(), /Kabul edilen<div class="number">0/);
+  assert.match(await a.dashboard(), /data-stat="accepted">0</);
   const qb = await b.quote(); assert.equal(qb.sellerNet, 8_000_000);
   assert.equal((await b.post('/reserve', attempt(qb))).body.status, 'accepted');
 });
@@ -56,7 +56,7 @@ test('lost acceptance recovers original order; repeated attempt cannot allocate 
   assert.equal(status.status, 'accepted');
   assert.deepEqual((await a.post('/reserve', req)).body, status);
   assert.equal((await a.post('/reserve', { ...req, attemptId: 'attempt-2', scenario: 'normal' })).status, 409);
-  assert.match(await a.dashboard(), /Kabul edilen<div class="number">1/);
+  assert.match(await a.dashboard(), /data-stat="accepted">1</);
 });
 
 test('unresolved stays unknown on status; no duplicate accepted allocation', async t => {
@@ -92,7 +92,7 @@ test('concurrent retries return the same order', async t => {
   const results = await Promise.all(Array.from({ length: 8 }, () => a.post('/reserve', req)));
   assert.ok(results.every(result => result.status === 200));
   assert.ok(results.every(result => result.body.orderId === results[0].body.orderId));
-  assert.match(await a.dashboard(), /Kabul edilen<div class="number">1/);
+  assert.match(await a.dashboard(), /data-stat="accepted">1</);
 });
 
 
@@ -111,4 +111,48 @@ test('hold expires only after confirmed release and never after settlement', asy
   assert.equal((await a.post('/deliver', { ...req2, orderId: order2, receipt })).status, 200);
   assert.equal((await a.post('/expire', { ...req2, receipt: released })).status, 409);
   assert.equal((await a.post('/deliver', { ...req2, orderId: order2, receipt })).status, 200);
+});
+
+
+test('dashboard reports only observed payment and delivery totals without private identifiers', async t => {
+  const a = await fixture(t);
+  const q1 = await a.quote(); const req1 = attempt(q1, 'lost-delivery');
+  const q2 = await a.quote(`0x${'22'.repeat(32)}`); const req2 = attempt(q2, 'reject');
+  const { orderId } = (await a.post('/reserve', req1)).body;
+  await a.post('/reserve', req2);
+  let page = await a.dashboard();
+  assert.match(page, /Yerel Anvil · Fuji provası/);
+  assert.match(page, /data-stat="quotes">2</);
+  assert.match(page, /data-stat="accepted">1</);
+  assert.match(page, /data-stat="rejected">1</);
+  assert.match(page, /data-stat="unverified">1</);
+  assert.match(page, /data-stat="paidPending">0</);
+  assert.match(page, /data-stat="verifiedNet">0,00/);
+  assert.doesNotMatch(page, new RegExp(`${orderId}|${q1.taskId}|${token}`));
+  const delivery = { ...req1, orderId, receipt };
+  assert.equal((await a.post('/deliver', delivery)).status, 503);
+  page = await a.dashboard();
+  assert.match(page, /data-stat="unverified">0</);
+  assert.match(page, /data-stat="paidPending">1</);
+  assert.match(page, /data-stat="verifiedNet">9,00/);
+  assert.match(page, /data-stat="deliveredNet">0,00/);
+  assert.doesNotMatch(page, /DEMO-A-/);
+  const code = (await a.post('/deliver', delivery)).body.code;
+  page = await a.dashboard();
+  assert.match(page, /data-stat="delivered">1</);
+  assert.match(page, /data-stat="paidPending">0</);
+  assert.match(page, /data-stat="verifiedNet">9,00/);
+  assert.match(page, /data-stat="deliveredNet">9,00/);
+  assert.doesNotMatch(page, new RegExp(`${code}|${orderId}|${q1.taskId}|${token}|${receipt.txHash}`));
+  await a.restart();
+  assert.match(await a.dashboard(), /data-stat="deliveredNet">9,00/);
+});
+
+test('stores retain distinct product offer and only report their own records', async t => {
+  const a = await fixture(t), b = await fixture(t, 'B');
+  await a.quote();
+  const pageA = await a.dashboard(), pageB = await b.dashboard();
+  assert.match(pageA, /Hızlı Hat/); assert.match(pageA, /9,50/); assert.match(pageA, /3 saniye/);
+  assert.match(pageB, /Ekonomik Hat/); assert.match(pageB, /8,50/); assert.match(pageB, /8 saniye/);
+  assert.match(pageA, /data-stat="quotes">1</); assert.match(pageB, /data-stat="quotes">0</);
 });

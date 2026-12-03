@@ -6,7 +6,8 @@
   "exports": {
     ".": "./index.js",
     "./serve": "./serve.js",
-    "./rpc": "./rpc.js"
+    "./rpc": "./rpc.js",
+    "./product": "./product.js"
   },
   "scripts": {
     "test": "node --test"

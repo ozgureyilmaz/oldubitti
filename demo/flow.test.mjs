@@ -99,3 +99,20 @@ test('unresolved seller hold expires in the background and restores 20 USDC', as
     assert.deepEqual(result.attempts.map(a=>a.sellerId),['A']);
   } finally { await drill.close(); }
 });
+
+test('only supported mandatory requirements receive a signed mock merchant offer',async () => {
+  const api=await buyer();
+  const base={category:'esim',description:'eSIM mobile data',constraints:{days:7,dataGB:5,country:'DE'}};
+  for (const request of [
+    {category:'translation',description:'Translate a page',constraints:{language:'tr'}},
+    {...base,constraints:{...base.constraints,voice:true}},
+    {...base,description:'eSIM including unlimited calls'},
+    {...base,maxDeliverySeconds:1},
+  ]) {
+    const {quotes}=await api('quotes',{requirements:request});
+    assert.ok(quotes.every(q=>q.available===false && q.reason && !q.signature));
+  }
+  const {quotes}=await api('quotes',{requirements:{...base,maxDeliverySeconds:4}});
+  assert.ok(quotes[0].signature); assert.equal(quotes[1].available,false);
+  await api('quotes',{requirements:{...base,ignoredField:true}},400);
+});

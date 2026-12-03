@@ -23,7 +23,7 @@ function fixture(t, options = {}) {
   };
   const sellers = ['A','B'].map((id) => ({
     id,
-    async quote({taskId, termsHash, requirements, expiry}) { return { taskId, termsHash, sellerId:id, seller:id, payout:id, sellerNet:id === 'A' ? 9_000_000 : 8_000_000, platformFee:500_000, expiry, signature:'signed', ...requirements, etaSeconds:id === 'A' ? 3 : 8 }; },
+    async quote({taskId, termsHash, requirements, expiry}) { return { taskId, termsHash, sellerId:id, seller:id, payout:id, sellerNet:id === 'A' ? 9_000_000 : 8_000_000, platformFee:500_000, expiry, signature:'signed', product:{category:requirements.category,description:requirements.description,attributes:requirements.constraints}, etaSeconds:id === 'A' ? 3 : 8 }; },
     async reserve({taskId, attemptId}) {
       counters[`reserve${id}`]++;
       if (id === 'A' && options.rejectA) return { status:'rejected' };
@@ -35,7 +35,7 @@ function fixture(t, options = {}) {
     async deliver() { counters.deliver++; if (options.loseDelivery) { options.loseDelivery = false; throw Error('lost delivery'); } return {code:`${id}-code`}; }
   }));
   const clock = { now: Date.now() };
-  const open = () => createEngine({dbPath,sellers,vault,now: () => clock.now});
+  const open = () => createEngine({dbPath,sellers,vault,validateOffer:options.validateOffer ?? (()=>true),now: () => clock.now});
   const input = { buyerId:'buyer-1', requestId:'request-1', requirements:{country:'DE',days:7,dataGB:5}, cap:10_000_000, expiry:Math.floor(Date.now()/1000)+3600 };
   return {open,input,counters,account,options,clock,dbPath,vault,sellers};
 }
@@ -249,4 +249,51 @@ test('release committed before crash is rediscovered and merchant is notified', 
   engine = f.open(); t.after(() => engine.close());
   const result = await engine.resume({buyerId:f.input.buyerId,taskId:first.taskId});
   assert.equal(result.status,'expired'); assert.equal(result.releaseNotification.status,'confirmed'); assert.equal(attempts,1);
+});
+
+test('a synthetic translation service uses the same fallback, settlement and delivery flow', async t => {
+  const requirements = {category:'translation',description:'Translate one page',constraints:{language:'tr',certified:true},maxDeliverySeconds:12};
+  const product = {category:'translation',description:'Translate one page',attributes:{language:'tr',certified:true}};
+  const f = fixture(t,{rejectA:true,validateOffer:({requirements:r,quote}) =>
+    quote.product.description === r.description && Object.entries(r.constraints).every(([k,v])=>quote.product.attributes[k] === v)});
+  for (const seller of f.sellers) {
+    const quote = seller.quote;
+    seller.quote = async input => ({...await quote(input),product});
+    seller.deliver = async () => ({kind:'document',value:'translation-demo.txt'});
+  }
+  const engine=f.open(); t.after(()=>engine.close());
+  const args={...f.input,requirements};
+  const delivered=await engine.fulfill(args);
+  assert.equal(delivered.status,'delivered'); assert.deepEqual(delivered.delivery,{kind:'document',value:'translation-demo.txt'});
+  assert.deepEqual(delivered.attempts.map(a=>a.status),['rejected','accepted']);
+  assert.equal((await engine.fulfill(args)).txHash,delivered.txHash);
+  assert.equal(f.counters.settle,1);
+  const unknownRequired=await engine.fulfill({...args,requestId:'requires-rush',requirements:{...requirements,constraints:{...requirements.constraints,rush:true}}});
+  assert.equal(unknownRequired.status,'awaiting_expiry');
+  assert.equal(unknownRequired.attempts.length,0);
+  assert.equal(f.counters.settle,1);
+});
+
+test('a reserved pre-v2 task resumes with its original signed terms and order identity', async t => {
+  const {hashLegacyEsimTerms} = await import('@oldubitti/protocol');
+  const f = fixture(t,{reserveBudgetUnknown:true});
+  let engine=f.open();
+  const original=await engine.fulfill(f.input);
+  engine.close();
+  const digest=hashLegacyEsimTerms(f.input.requirements);
+  const db=new DatabaseSync(f.dbPath);
+  const row=db.prepare('SELECT state_json,input_json FROM tasks WHERE task_id=?').get(original.taskId);
+  const oldInput=JSON.parse(row.input_json), state=JSON.parse(row.state_json);
+  delete oldInput.termsVersion;
+  oldInput.requirements=f.input.requirements;
+  state.termsHash=digest;
+  db.prepare('UPDATE tasks SET state_json=?,input_json=? WHERE task_id=?').run(JSON.stringify(state),JSON.stringify(oldInput),original.taskId);
+  db.close();
+  f.options.reserveBudgetUnknown=false;
+  engine=f.open(); t.after(()=>engine.close());
+  const resumed=await engine.fulfill(f.input);
+  assert.equal(resumed.status,'delivered');
+  assert.equal(resumed.termsHash,digest);
+  assert.equal(resumed.taskId,original.taskId);
+  assert.equal(f.counters.settle,1);
 });

@@ -1,5 +1,5 @@
 import { verifyTypedData } from 'viem';
-import { hashTerms, normalizeRequirements, quoteTypedData } from '@oldubitti/protocol';
+import { hashLegacyEsimTerms, hashTerms, normalizeRequirements, quoteTypedData } from '@oldubitti/protocol';
 
 const addr = /^0x[0-9a-fA-F]{40}$/;
 const hash = /^0x[0-9a-fA-F]{64}$/;
@@ -27,11 +27,12 @@ export function createSellerClient({ id, url, signer, payout, bearerToken, vault
   };
   return {
     id,
-    async quote({ taskId, requirements, termsHash }) {
+    async quote({ taskId, requirements, termsHash, termsVersion = "canonical-v2" }) {
       const normalized = normalizeRequirements(requirements);
-      if (!hash.test(taskId || '') || !same(termsHash, hashTerms(normalized))) throw new Error('Invalid quote request');
-      const q = await post('/quote', { taskId, requirements: normalized, termsHash });
-      if (!q || q.sellerId !== id || !same(q.taskId, taskId) || !same(q.termsHash, termsHash) || !same(q.seller, signer) || !same(q.payout, payout) || q.country !== normalized.country || !safe(q.days) || q.days < normalized.days || !safe(q.dataGB) || q.dataGB < normalized.dataGB || !safe(q.sellerNet) || q.sellerNet < 1 || !safe(q.platformFee) || !safe(q.sellerNet + q.platformFee) || !safe(q.etaSeconds) || !safe(q.expiry) || q.expiry <= Math.floor(Date.now() / 1000) || !hex.test(q.signature || '')) throw new Error('Invalid seller quote');
+      if (!hash.test(taskId || '') || !same(termsHash, termsVersion === "legacy-esim-v1" ? hashLegacyEsimTerms(normalized) : hashTerms(normalized))) throw new Error('Invalid quote request');
+      const q = await post('/quote', { taskId, requirements: normalized, termsHash, termsVersion });
+      if (q?.available === false && q.sellerId === id) return { sellerId:id, available:false, status:"rejected", reason:typeof q.reason === "string" ? q.reason.slice(0,200) : "Satıcı bu isteği karşılayamıyor." };
+      if (!q || q.sellerId !== id || !same(q.taskId, taskId) || !same(q.termsHash, termsHash) || !same(q.seller, signer) || !same(q.payout, payout) || !safe(q.sellerNet) || q.sellerNet < 1 || !safe(q.platformFee) || !safe(q.sellerNet + q.platformFee) || !safe(q.etaSeconds) || !safe(q.expiry) || q.expiry <= Math.floor(Date.now() / 1000) || !hex.test(q.signature || '')) throw new Error('Invalid seller quote');
       if (!await verifyTypedData({ ...quoteTypedData(vaultAddress, q), address: signer, signature: q.signature })) throw new Error('Invalid seller signature');
       return q;
     },
@@ -50,6 +51,9 @@ export function createSellerClient({ id, url, signer, payout, bearerToken, vault
     async deliver(input) {
       if (typeof input.orderId !== 'string' || !input.orderId || !hash.test(input.receipt?.txHash || '')) throw new Error('Invalid delivery request');
       const result = await post('/deliver', { ...identifiers(input), orderId: input.orderId, receipt: { txHash: input.receipt.txHash }, scenario: scenario(input.scenario) });
+      if (typeof result.kind === 'string' && result.kind && typeof result.value === 'string' && result.value) {
+        return {kind:result.kind,value:result.value,...(result.code === result.value ? {code:result.code} : {})};
+      }
       if (typeof result.code !== 'string' || !result.code.length) throw new Error('Invalid delivery response');
       return { code: result.code };
     },

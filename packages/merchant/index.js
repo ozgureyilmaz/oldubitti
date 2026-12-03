@@ -3,7 +3,9 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { privateKeyToAccount } from 'viem/accounts';
 import { verifyTypedData } from 'viem';
-import { hashTerms, normalizeRequirements, quoteTypedData } from '@oldubitti/protocol';
+import { validateEsimOffer } from "./product.js";
+import { hashLegacyEsimTerms, hashTerms, normalizeRequirements, quoteTypedData } from '@oldubitti/protocol';
+import { renderDashboard } from './dashboard.js';
 
 const product = { country: 'DE', days: 7, dataGB: 5 };
 const scenarios = new Set(['normal', 'reject', 'lost-accept', 'unresolved', 'lost-delivery']);
@@ -14,8 +16,8 @@ const fail = (status, message) => Object.assign(new Error(message), { status });
 
 /** Each instance has its own private database and signing identity. */
 export function createMerchantServer(config) {
-  const { sellerId, privateKey, payout, dbPath, bearerToken, verifySettlement, verifyRelease = async () => false } = config;
-  if (!['A', 'B'].includes(sellerId) || !address.test(payout || '') || !bearerToken || typeof verifySettlement !== 'function') throw new Error('Invalid merchant configuration');
+  const { sellerId, privateKey, payout, dbPath, bearerToken, verifySettlement, verifyRelease = async () => false, network = 'unspecified' } = config;
+  if (!['A', 'B'].includes(sellerId) || !address.test(payout || '') || !bearerToken || !['local-anvil', 'fuji-target', 'unspecified'].includes(network) || typeof verifySettlement !== 'function') throw new Error('Invalid merchant configuration');
   const account = privateKeyToAccount(privateKey);
   const db = new DatabaseSync(dbPath);
   db.exec(`PRAGMA journal_mode=WAL;
@@ -27,7 +29,15 @@ export function createMerchantServer(config) {
       delivered INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(vault, task, attempt));
     CREATE UNIQUE INDEX IF NOT EXISTS one_accepted_per_task ON attempts(vault,task) WHERE state='accepted';`);
   const getAttempt = db.prepare('SELECT * FROM attempts WHERE vault=? AND task=? AND attempt=?');
-  const counts = db.prepare("SELECT COUNT(*) AS attempts, COALESCE(SUM(state IN ('accepted','expired')),0) AS accepted, COALESCE(SUM(delivered),0) AS delivered, COALESCE(SUM(CASE WHEN delivered=1 THEN json_extract(quote, '$.sellerNet') ELSE 0 END),0) AS net FROM attempts");
+  const counts = db.prepare(`SELECT
+    COALESCE(SUM(state IN ('accepted','expired')),0) AS accepted,
+    COALESCE(SUM(state='rejected'),0) AS rejected,
+    COALESCE(SUM(state='expired'),0) AS expired,
+    COALESCE(SUM(state='accepted' AND delivered=0 AND delivery_lost=0),0) AS unverified,
+    COALESCE(SUM(state='accepted' AND delivered=0 AND delivery_lost=1),0) AS paidPending,
+    COALESCE(SUM(delivered=1),0) AS delivered,
+    COALESCE(SUM(CASE WHEN delivered=1 OR delivery_lost=1 THEN json_extract(quote, '$.sellerNet') ELSE 0 END),0) AS verifiedNet,
+    COALESCE(SUM(CASE WHEN delivered=1 THEN json_extract(quote, '$.sellerNet') ELSE 0 END),0) AS deliveredNet FROM attempts`);
   const equalSecret = (provided) => {
     const a = Buffer.from(provided || ''); const b = Buffer.from(`Bearer ${bearerToken}`);
     return a.length === b.length && timingSafeEqual(a, b);
@@ -44,9 +54,21 @@ export function createMerchantServer(config) {
   async function handle(path, body) {
     if (path === '/quote') {
       if (!address.test(body.vaultAddress || '') || !hex32.test(body.taskId || '') || !body.requirements) throw fail(400, 'Invalid quote request');
-      const req = normalizeRequirements(body.requirements);
-      if (req.country !== 'DE' || req.days > 7 || req.dataGB > 5 || body.termsHash !== hashTerms(req)) throw fail(400, 'Unsupported requirements');
-      const q = { taskId: body.taskId, termsHash: body.termsHash, sellerId, seller: account.address, payout, sellerNet: sellerId === 'A' ? 9_000_000 : 8_000_000, platformFee: 500_000, expiry: Math.floor(Date.now() / 1000) + 300, ...product, etaSeconds: sellerId === 'A' ? 3 : 8 };
+      let req, expectedHash;
+      try {
+        req = normalizeRequirements(body.requirements);
+        const version = body.termsVersion || 'canonical-v2';
+        if (!['canonical-v2','legacy-esim-v1'].includes(version)) throw Error();
+        expectedHash = version === 'legacy-esim-v1' ? hashLegacyEsimTerms(req) : hashTerms(req);
+        if (!body.termsVersion && Object.hasOwn(body.requirements, 'country') && expectedHash !== body.termsHash) expectedHash = hashLegacyEsimTerms(req);
+      } catch { throw fail(400, 'Invalid requirements or terms version'); }
+      if (body.termsHash !== expectedHash) throw fail(400, 'Terms hash mismatch');
+      const eligibility = validateEsimOffer({requirements:req, sellerId});
+      if (eligibility !== true) return {sellerId, available:false, reason:eligibility};
+      const q = { taskId: body.taskId, termsHash: body.termsHash, sellerId, seller: account.address, payout,
+        sellerNet: sellerId === 'A' ? 9_000_000 : 8_000_000, platformFee: 500_000,
+        expiry: Math.floor(Date.now() / 1000) + 300, ...product, etaSeconds: sellerId === 'A' ? 3 : 8,
+        product:{category:'esim',description:'eSIM mobile data',attributes:product} };
       q.signature = await account.signTypedData(quoteTypedData(body.vaultAddress, q));
       db.prepare('INSERT INTO quotes(created_at) VALUES(?)').run(Date.now());
       return q;
@@ -106,16 +128,14 @@ export function createMerchantServer(config) {
       throw fail(503, 'Delivery response unavailable');
     }
     db.prepare('UPDATE attempts SET delivered=1 WHERE vault=? AND task=? AND attempt=?').run(...k);
-    return { code: row.code };
+    return { kind: "esim-code", value: row.code, code: row.code };
   }
   const server = createServer(async (request, response) => {
     const send = (status, payload) => { response.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); response.end(JSON.stringify(payload)); };
     if (request.method === 'GET' && request.url === '/') {
       const stats = counts.get(); const quoteCount = db.prepare('SELECT COUNT(*) AS n FROM quotes').get().n;
       response.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
-      const name = sellerId === 'A' ? 'Hızlı Hat' : 'Ekonomik Hat';
-      const color = sellerId === 'A' ? '#5331cf' : '#08745e';
-      response.end(`<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${name} · Test Mağazası</title><style>body{margin:0;background:#f3f4f8;color:#20202a;font:16px system-ui}main{max-width:760px;margin:auto;padding:clamp(20px,5vw,56px)}header{background:${color};color:white;border-radius:20px;padding:28px}h1{margin:6px 0}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:20px 0}.card{background:white;border-radius:14px;padding:20px}.number{font-size:1.8rem;font-weight:700;margin:8px 0}.small{color:#555;line-height:1.5}</style><main><header><small>OLDUBİTTİ · SATICI ${sellerId}</small><h1>${name}</h1><p>Almanya · 7 gün · 5 GB · ${sellerId === 'A' ? '9,50' : '8,50'} test USDC</p></header><section><div class="card">Teklifler<div class="number">${quoteCount}</div></div><div class="card">Kabul edilen<div class="number">${stats.accepted}</div></div><div class="card">Teslim edilen<div class="number">${stats.delivered}</div></div><div class="card">Doğrulanmış satıcı geliri<div class="number">${(stats.net / 1_000_000).toFixed(2)} USDC</div></div></section><p class="small">Bu ürünler ve teslim kodları simülasyondur; mobil servis sağlamaz. Gelir yalnızca ödemesi doğrulanmış ve teslim edilmiş siparişleri içerir.</p></main></html>`); return;
+      response.end(renderDashboard({ sellerId, network, stats, quotes: quoteCount })); return;
     }
     if (request.method !== 'POST') return send(404, { error: 'Not found' });
     if (!equalSecret(request.headers.authorization)) return send(401, { error: 'Unauthorized' });

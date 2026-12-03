@@ -6,6 +6,7 @@ import { join, extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { zeroAddress } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
+import { validateEsimOffer } from '@oldubitti/merchant/product';
 import { createMerchantServer } from '@oldubitti/merchant';
 import { createSettlementVerifier, createReleaseVerifier } from '@oldubitti/merchant/rpc';
 import { createEngine } from '@oldubitti/engine';
@@ -54,7 +55,7 @@ export async function startDemo({port = 0, taskSeconds = 180, reconcileMs = 2000
     for (const [i,id] of ['A','B'].entries()) {
       const privateKey = generatePrivateKey(), payout = chain.payouts[i];
       const bearerToken = randomBytes(32).toString('hex');
-      const server = createMerchantServer({sellerId:id, privateKey, payout, bearerToken,
+      const server = createMerchantServer({sellerId:id, network:'local-anvil', privateKey, payout, bearerToken,
         dbPath:join(dir,'store-' + id + '.sqlite'), verifySettlement:createSettlementVerifier(verifier),
         verifyRelease:createReleaseVerifier(verifier)});
       servers.push(server);
@@ -66,7 +67,7 @@ export async function startDemo({port = 0, taskSeconds = 180, reconcileMs = 2000
       if (!session.preparing) session.preparing = (async () => {
         const vault = await chain.prepare(stores);
         session.engine = createEngine({dbPath:join(dir,session.id + '.sqlite'),
-          sellers:sellers(vault.address), vault:chain.adapter(vault)});
+          validateOffer:validateEsimOffer, sellers:sellers(vault.address), vault:chain.adapter(vault)});
         session.vault = vault;
       })().finally(() => { delete session.preparing; });
       await session.preparing;
@@ -115,7 +116,12 @@ export async function startDemo({port = 0, taskSeconds = 180, reconcileMs = 2000
           const requirements = normalizeRequirements(body.requirements), termsHash = hashTerms(requirements);
           const taskId = '0x' + randomBytes(32).toString('hex');
           const quotes = await Promise.all(sellers(session.vault?.address || zeroAddress).map(async seller => {
-            try { return await seller.quote({taskId,termsHash,requirements}); }
+            try {
+              const quote = await seller.quote({taskId,termsHash,requirements});
+              if (quote.available === false) return quote;
+              const verdict = validateEsimOffer({requirements,quote,sellerId:seller.id});
+              return verdict === true ? quote : {sellerId:seller.id,available:false,reason:verdict};
+            }
             catch { return {sellerId:seller.id,unavailable:true}; }
           }));
           answer = {quotes};
@@ -126,8 +132,10 @@ export async function startDemo({port = 0, taskSeconds = 180, reconcileMs = 2000
             const {requestId,cap,scenario = 'normal'} = body;
             if (typeof requestId !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(requestId) || !scenarios.has(scenario) ||
                 !Number.isSafeInteger(cap) || cap < 1 || cap > 10_000_000) throw bad(400,'İstek kimliği veya bütçe geçersiz.');
-            answer = await session.engine.fulfill({buyerId:session.id, requestId,cap,scenario,
-              expiry:Math.min(session.vault.expires,Math.floor(Date.now()/1000)+taskSeconds),requirements:body.requirements});
+            const requirements = normalizeRequirements(body.requirements);
+            const windowSeconds = Math.min(taskSeconds, requirements.maxDeliverySeconds ?? taskSeconds);
+            const expiry = Math.min(session.vault.expires,Math.floor(Date.now()/1000) + windowSeconds);
+            answer = await session.engine.fulfill({buyerId:session.id,requestId,cap,scenario,requirements,expiry});
           }
           Object.assign(answer, await balances(session));
         } else throw bad(404,'Unknown endpoint');

@@ -1,6 +1,6 @@
 # Oldubitti
 
-Oldubitti buys a simulated travel eSIM from one of two merchants within a traveler's spending limit. When a seller goes silent, knowing whether it accepted the order matters more than finding the next offer.
+Oldubitti coordinates a bounded purchase of a product or service across independent sellers. Each intent binds a category, description, mandatory constraints and optional delivery limit. Two simulated eSIM merchants provide the stage example. When a seller goes silent, knowing whether it accepted the order matters more than finding the next offer.
 
 ## 1. At a glance
 
@@ -8,7 +8,7 @@ Oldubitti buys a simulated travel eSIM from one of two merchants within a travel
 |---|---|
 | **Event** | DeFi Hackathon · 4Vision × Team1 Türkiye · 2–5 Dec 2026 · Arkhaus İstanbul |
 | **Challenge / track** | Payments & Stablecoins |
-| **Short description** | One authorized eSIM purchase, recoverable across a lost merchant reply or delivery response. |
+| **Short description** | One bounded purchase of a product or service, recoverable across a lost merchant reply or delivery response. |
 | **Repository** | https://github.com/ozgureyilmaz/oldubitti |
 | **Live demo** | Local rehearsal available. Public deployment pending. |
 | **Demo video** | Pending recording |
@@ -62,7 +62,7 @@ For A, the buyer pays 9.50, of which 9.00 reaches the seller and 0.50 reaches th
 
 ## 7. Demo
 
-Run the commands in section 11. Open the buyer URL printed by the runner. Prepare the vault, select a cap and confirm the task. Reload the receipt to retrieve the same code. Each fresh browser session has a separate vault. The two merchant URLs expose counts and reconciled proceeds.
+Run the commands in section 11. Open the buyer URL printed by the runner. Choose the Germany eSIM example, prepare the vault, select a cap and confirm the task. Editing the request can produce a seller-specific refusal. Reload the receipt to retrieve the same code. Each fresh browser session has a separate vault. The two merchant URLs expose counts and reconciled proceeds.
 
 | Cap / scenario | Local result |
 |---|---|
@@ -128,6 +128,8 @@ No independent contract audit or static-analysis report. Use only the canonical 
 
 ## 10. AI and agents
 
+The engine ranks by ETA and price after its product adapter validates every mandatory condition. The vault verifies a seller signature over the complete request hash. A synthetic document service exercises the same fallback and delivery logic in a test. The only runnable merchants supply simulated eSIMs.
+
 The page exposes `get_quotes`, `fulfill_purchase` and `get_order`. Tool calls and button clicks use the session-bound HTTP service. The purchase tool uses the preconfigured cap and approved sellers. The hosting platform controls its own prompts. Local tool rehearsal is distinct from a natural-language Dot-to-Fuji trial. Grokbot rehearsal is pending.
 
 ## 11. Getting started
@@ -176,7 +178,7 @@ scripts/              Read-only Fuji checks and unsigned transaction preparation
 | Reservation, single settlement, split and release | Working locally | Real contract execution on Anvil using a mock ERC-20 |
 | Seller fallback, ambiguous acceptance and delivery recovery | Working locally | HTTP suite checks all three outcomes against balances |
 | eSIM offers, ETA, inventory and codes | Mock | Independent simulated merchants. Codes do not activate service. |
-| Buyer site tools | Local rehearsal | Called all three in the ChatGPT in-app browser. A 9-USDC cap selected B and returned its code in 89 ms from tool invocation. Reading the order returned the same code and receipt. Single local trial, excluding setup. |
+| Buyer site tools | Local rehearsal | Current generic schema exercised through Chrome’s native WebMCP registry on local Anvil, including lost acceptance, duplicate invocation and a read-only order lookup. An earlier eSIM-specific version also ran in the ChatGPT in-app browser. The current Dot-to-Fuji flow awaits rehearsal. |
 | Fuji | Read-only preflight | USDC registry, chain ID and token decimals checked. Deployment, transfer, grant, purchase and explorer verification pending. |
 | x402 funding | Planned | Local fixture mints test tokens; unsigned Fuji funding uses a direct transfer. |
 | Hosting and agent rehearsal | Pending | No stable public URLs or verified Dot/Grokbot-to-Fuji purchase yet. |

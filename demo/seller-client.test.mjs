@@ -81,3 +81,17 @@ test('HTTP failure and timeout throw instead of claiming definitive rejection', 
   await assert.rejects(client.status({taskId,attemptId:'a'}));
   assert.throws(() => createSellerClient({id:'A',url:'http://external.example',signer:account.address,payout,bearerToken:'secret',vaultAddress}));
 });
+
+test('canonical terms bind all conditions and preserve the old three-field hash only for legacy jobs', async () => {
+  const {normalizeRequirements,hashLegacyEsimTerms}=await import('@oldubitti/protocol');
+  const base=normalizeRequirements(requirements);
+  const reverse={...base,constraints:{days:7,dataGB:5,country:'DE'}};
+  assert.equal(hashTerms(reverse),hashTerms(requirements));
+  for (const changed of [{...base,category:'other'}, {...base,description:'other'}, {...base,maxDeliverySeconds:10},
+    {...base,constraints:{...base.constraints,calls:true}}]) {
+    assert.notEqual(hashTerms(base),hashTerms(changed));
+    assert.throws(()=>hashLegacyEsimTerms(changed));
+  }
+  assert.notEqual(hashTerms(base),hashLegacyEsimTerms(requirements));
+  assert.throws(()=>normalizeRequirements({...requirements,voice:true}));
+});
