@@ -1,0 +1,31 @@
+{
+  "$schema": "https://avax-defi-hackathon.vercel.app/template/hackathon.schema.json",
+  "event": "defi-hackathon-2026-12",
+  "project": {
+    "name": "Oldubitti",
+    "oneLiner": "Oldubitti helps personal AI agents buy time-sensitive goods and services from multiple sellers within a user-defined budget on Avalanche.",
+    "tracks": [
+      "payments"
+    ]
+  },
+  "team": [
+    {
+      "name": "Özgür Eryılmaz",
+      "github": "ozgureyilmaz",
+      "role": "Solo builder"
+    }
+  ],
+  "links": {
+    "repository": "https://github.com/ozgureyilmaz/oldubitti",
+    "demoVideo": "",
+    "liveDemo": "",
+    "pitchDeck": ""
+  },
+  "network": "fuji",
+  "l1Bonus": false,
+  "l1": null,
+  "deployments": [],
+  "demoTransactions": [],
+  "mocked": [],
+  "aiTools": "OpenAI assisted with product planning and repository setup."
+}
