@@ -12,6 +12,7 @@
 html { scrollbar-gutter: stable; }
 body { margin: 0; font-size: 16px; line-height: 1.45; }
 h1,h2,h3,p,dl,dd { margin: 0; }
+h1,h2,h3,strong,b { font-weight: 400; }
 button,input,select,textarea { font: inherit; }
 input,select,textarea { width: 100%; padding: 9px; border: 1px solid #999; border-radius: 0; background: white; color: inherit; }
 button,summary { cursor: pointer; }
@@ -25,7 +26,7 @@ a:hover,summary:hover,.text-button:hover,.preset:hover { color: var(--accent); }
 .index-nav a span,.chapter>span { font-size: 12px; color: var(--sub); }
 .index-nav a[aria-current] { border-color: var(--accent); }
 .intro { padding: clamp(40px,7vh,70px) 0 36px; }
-h1 { font-size: clamp(48px,6vw,74px); line-height: .98; font-weight: 600; letter-spacing: -.065em; }
+h1 { font-size: clamp(48px,6vw,74px); line-height: .98; letter-spacing: -.065em; }
 h1 span { color: var(--accent); }
 .lede { margin-top: 15px; font-size: clamp(22px,3vw,31px); letter-spacing: -.035em; line-height: 1.17; }
 .intro-copy { margin-top: 16px; max-width: 57ch; font-size: 16px; color: var(--sub); }
@@ -76,7 +77,7 @@ button { color: inherit; }
 .delivery strong,.delivery span { display: block; overflow-wrap: anywhere; }
 .receipt div,.history li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; }
 .receipt { max-width: 440px; margin: 14px 0; }
-.receipt-total { border-top: 1px solid var(--line); font-weight: bold; }
+.receipt-total { border-top: 1px solid var(--line); }
 .transaction,.history,.task-id { margin-top: 10px; font-size: 14px; }
 .transaction span,.task-id code,.transaction code { display: block; }
 code { overflow-wrap: anywhere; }

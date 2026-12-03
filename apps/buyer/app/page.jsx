@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { serviceMessage } from "./service-messages";
 import { normalizeRequirements } from "@oldubitti/protocol";
 
 const requirementsSchema = {
@@ -36,49 +37,56 @@ const SCENARIOS = [
 ];
 const money = (value) =>
   typeof value === "number"
-    ? (value / 1_000_000).toLocaleString("tr-TR", {
+    ? (value / 1_000_000).toLocaleString("en-US", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 6,
       })
     : "—";
 const labels = {
-  task_created: "Görev oluşturuldu",
-  budget_reservation_started: "Bütçe ayrılıyor",
-  budget_reserved: "Bütçe ayrıldı",
-  budget_rejected: "Bütçe ayrılamadı",
-  quotes_received: "Teklifler karşılaştırıldı",
-  seller_reservation_started: "Satıcıya sipariş iletildi",
-  seller_reserved: "Satıcı siparişi ayırdı",
-  seller_rejected: "Satıcı siparişi reddetti",
-  seller_status_unresolved: "Satıcı yanıtı bekleniyor",
-  settlement_started: "Ödeme işleniyor",
-  payment_confirmed: "Ödeme doğrulandı",
-  payment_unresolved: "Ödeme durumu kontrol ediliyor",
-  payment_failed: "Ödeme başarısız",
-  payment_rejected: "Ödeme reddedildi",
-  delivery_pending: "Teslimat bekleniyor",
-  delivered: "Teslimat tamamlandı",
-  no_eligible_seller: "Bütçeye uygun teklif bulunamadı",
-  budget_released: "Ayrılan bütçe serbest bırakıldı",
-  budget_release_unresolved: "Bütçenin serbest bırakılması bekleniyor",
-  expiry_reconciliation_pending: "Süre doldu; ödeme durumu kontrol ediliyor",
-  reservation_expired: "Satıcı rezervasyonu süresi doldu",
+  budget_reservation_retried: "Retrying the reservation",
+  budget_reservation_unresolved: "Checking the reservation",
+  seller_status_checked: "Seller status checked",
+  settlement_retried: "Retrying settlement",
+  release_notification_pending: "Waiting for the seller to release the order",
+  seller_release_confirmed: "Seller released the order",
+  task_expired: "Task expired",
+  task_created: "Task created",
+  budget_reservation_started: "Reserving funds",
+  budget_reserved: "Funds reserved",
+  budget_rejected: "Reservation declined",
+  quotes_received: "Offers compared",
+  seller_reservation_started: "Order sent to seller",
+  seller_reserved: "Seller reserved the order",
+  seller_rejected: "Seller declined the order",
+  seller_status_unresolved: "Waiting for the seller",
+  settlement_started: "Processing payment",
+  payment_confirmed: "Payment confirmed",
+  payment_unresolved: "Checking payment status",
+  payment_failed: "Payment failed",
+  payment_rejected: "Payment declined",
+  delivery_pending: "Waiting for delivery",
+  delivered: "Delivery complete",
+  no_eligible_seller: "No eligible offer",
+  budget_released: "Reserved funds released",
+  budget_release_unresolved: "Waiting for funds to be released",
+  expiry_reconciliation_pending: "Task expired. Checking payment status.",
+  reservation_expired: "Seller reservation expired",
 };
 const statusText = {
-  created: "Hazırlanıyor",
-  reserving_budget: "Bütçe kontrol ediliyor",
-  budget_reserved: "Bütçe ayrıldı",
-  selecting: "Teklifler değerlendiriliyor",
-  seller_pending: "Satıcı yanıtı bekleniyor",
-  seller_reserved: "Sipariş ayrıldı",
-  settling: "Ödeme kontrol ediliyor",
-  paid: "Ödendi · teslimat bekleniyor",
-  delivered: "Teslim edildi",
-  rejected: "İşlem reddedildi",
-  expired: "Süre doldu",
-  awaiting_expiry: "Uygun teklif yok · bütçe ayrılmış",
-  payment_failed: "Ödeme başarısız",
-  reservation_expired: "Rezervasyon süresi doldu",
+  created: "Preparing",
+  reserving_budget: "Checking the budget",
+  budget_reserved: "Funds reserved",
+  selecting: "Comparing offers",
+  seller_pending: "Waiting for the seller",
+  seller_reserved: "Order reserved",
+  settling: "Checking payment",
+  paid: "Paid · awaiting delivery",
+  delivered: "Delivered",
+  rejected: "Request declined",
+  expired: "Expired",
+  awaiting_expiry: "No eligible offer · funds reserved",
+  payment_failed: "Payment failed",
+  reservation_expired: "Reservation expired",
 };
 const terminal = new Set(["delivered", "rejected", "expired"]);
 
@@ -95,7 +103,7 @@ async function api(path, body) {
   );
   const data = await response.json().catch(() => ({}));
   if (!response.ok)
-    throw new Error(data.error || `İstek tamamlanamadı (${response.status})`);
+    throw new Error(serviceMessage(data.error) || `Request failed (${response.status})`);
   return data;
 }
 function loadIntent() {
@@ -125,7 +133,7 @@ function readRequest(form) {
   try {
     constraints = JSON.parse(form.constraints);
   } catch {
-    throw new Error("Koşullar geçerli bir JSON nesnesi olmalı.");
+    throw new Error("Enter the requirements as a JSON object.");
   }
   const raw = {
     category: form.category,
@@ -135,13 +143,13 @@ function readRequest(form) {
   if (form.maxDeliverySeconds !== "") {
     const seconds = Number(form.maxDeliverySeconds);
     if (!Number.isSafeInteger(seconds) || seconds <= 0)
-      throw new Error("Teslimat süresi pozitif bir tam sayı olmalı.");
+      throw new Error("Enter a delivery time in whole seconds greater than zero.");
     raw.maxDeliverySeconds = seconds;
   }
   try {
     return normalizeRequirements(raw);
   } catch (error) {
-    throw new Error(error.message || "İsteği ve zorunlu koşulları kontrol et.");
+    throw new Error(error.message || "Check the request and its requirements.");
   }
 }
 
@@ -214,7 +222,7 @@ export default function Home() {
         }
       })
       .catch(() => {
-        if (mounted) setError("Oturum durumuna ulaşılamadı.");
+        if (mounted) setError("Could not load your session.");
       });
     return () => {
       mounted = false;
@@ -307,28 +315,28 @@ export default function Home() {
   const purchase = useCallback(
     async (override) => {
       if (!session?.ready && !(HOSTED && session?.canPurchase && loadIntent()?.taskId))
-        throw new Error(HOSTED ? "Kasa fonlama ve harcama onayı bekliyor." : "Önce test kasasını hazırla.");
+        throw new Error(HOSTED ? "The vault is waiting for funding and spending approval." : "Prepare the test vault first.");
       if (!override && !/^\d+(?:\.\d{1,6})?$/.test(String(cap)))
-        throw new Error("Bütçeyi en fazla altı ondalık basamakla gir.");
+        throw new Error("Enter a budget with up to six decimal places.");
       const chosenCap = override?.cap ?? Math.round(Number(cap) * 1_000_000);
       const chosenScenario = override?.scenario ?? scenario;
       if (
         override?.requestId &&
         !/^[A-Za-z0-9_-]{1,128}$/.test(override.requestId)
       )
-        throw new Error("Geçerli bir istek kimliği gerekli.");
+        throw new Error("Enter a valid request ID.");
       if (
         !Number.isSafeInteger(chosenCap) ||
         chosenCap <= 0 ||
         chosenCap > 10_000_000 ||
         !SCENARIOS.includes(chosenScenario)
       )
-        throw new Error("Bütçe 0 ile 10 test USDC arasında olmalı.");
+        throw new Error("Enter a budget greater than zero and no more than 10 test USDC.");
       const requirements = override?.requirements
         ? normalizeRequirements(override.requirements)
         : readRequest(request);
       if (!navigator.locks?.request)
-        throw new Error("Bu tarayıcı güvenli görev kilidini desteklemiyor.");
+        throw new Error("This browser cannot lock a purchase request across tabs.");
       setBusy("purchase");
       setError("");
       try {
@@ -350,7 +358,7 @@ export default function Home() {
                   current.requestId !== override.requestId)
               )
                 throw new Error(
-                  "Mevcut görevin ayarları değiştirilemez. Yeni görev başlatın.",
+                  "Start a new task to change these settings.",
                 );
             }
             if (!current) {
@@ -386,7 +394,7 @@ export default function Home() {
               return data;
             } catch (e) {
               setError(
-                `${e.message} Aynı istek kimliği korunuyor; güvenle tekrar kontrol edebilirsin.`,
+                `${e.message} Your request ID is saved. You can check this order again.`,
               );
               throw e;
             }
@@ -401,7 +409,7 @@ export default function Home() {
   const getOrder = useCallback(
     async (taskId) => {
       if (typeof taskId !== "string" || !/^0x[0-9a-fA-F]{64}$/.test(taskId))
-        throw new Error("Geçerli bir görev kimliği gerekli.");
+        throw new Error("Enter a valid task ID.");
       const data = await api(`/api/order?taskId=${encodeURIComponent(taskId)}`);
       if (taskId === (loadIntent() || intent)?.taskId) setOrder(data);
       return data;
@@ -411,14 +419,14 @@ export default function Home() {
   const newTask = async () => {
     if (intent && !terminal.has(order?.status)) return;
     if (!navigator.locks?.request) {
-      setError("Bu tarayıcı güvenli görev kilidini desteklemiyor.");
+      setError("This browser cannot lock a purchase request across tabs.");
       return;
     }
     await navigator.locks.request("oldubitti-purchase-intent", async () => {
       const current = loadIntent();
       if (current?.requestId !== intent?.requestId) {
         setError(
-          "Başka bir sekmede farklı bir görev açık. O görevi tamamlayın.",
+          "Finish the task open in the other tab first.",
         );
         return;
       }
@@ -444,9 +452,9 @@ export default function Home() {
     };
     register({
       name: "get_quotes",
-      title: "Teklifleri karşılaştır",
+      title: "Compare offers",
       description:
-        "Ürün veya hizmet için zorunlu koşulları ve varsa teslim süresini karşılayan teklifleri getirir.",
+        "Get offers that meet the product or service requirements and delivery deadline.",
       inputSchema: {
         type: "object",
         properties: { requirements: requirementsSchema },
@@ -458,9 +466,9 @@ export default function Home() {
     });
     if (!HOSTED || session?.canPurchase) register({
       name: "fulfill_purchase",
-      title: "Satın alma görevini yürüt",
+      title: "Run a purchase",
       description:
-        "Yetkili test kasasından satın alma başlatır veya aynı istek kimliğini sürdürür. İşlem ödeme yapabilir.",
+        "Start or resume a purchase with the same request ID. This can spend authorized test funds.",
       inputSchema: {
         type: "object",
         properties: {
@@ -470,7 +478,7 @@ export default function Home() {
             type: "integer",
             minimum: 1,
             maximum: 10000000,
-            description: "Mikro test USDC cinsinden bütçe",
+            description: "Budget in micro-USDC (test funds)",
           },
           ...(!HOSTED || session?.presenter ? { scenario: { type: "string", enum: SCENARIOS } } : {}),
         },
@@ -487,7 +495,7 @@ export default function Home() {
           !Number.isSafeInteger(input.cap) ||
           (input.scenario && !SCENARIOS.includes(input.scenario))
         )
-          throw new Error("Geçerli istek kimliği ve bütçe gerekli.");
+          throw new Error("Enter a valid request ID and budget.");
         return purchase({
           requirements: input.requirements,
           requestId: input.requestId,
@@ -498,9 +506,9 @@ export default function Home() {
     });
     register({
       name: "get_order",
-      title: "Sipariş durumunu getir",
+      title: "Get order status",
       description:
-        "Bu oturumdaki görevin durumunu ve varsa test teslimatını getirir.",
+        "Get this session’s order status and delivery, if available.",
       inputSchema: {
         type: "object",
         properties: { taskId: { type: "string" } },
@@ -542,19 +550,19 @@ export default function Home() {
       : null;
   const sellerName = (id) => (id === "A" ? "Hızlı Hat" : "Ekonomik Hat");
   function offerReason(id, record) {
-    if (!record) return "Henüz teklif istenmedi.";
+    if (!record) return "No offers requested yet.";
     const q = record.quote;
     const attempt = attempts.find((a) => a.sellerId === id);
     const a = attempts.find((a) => a.sellerId === "A");
     const aQuote = records.find((r) => r.sellerId === "A");
     if (attempt?.status === "pending")
-      return "Yanıt bekleniyor; başka sipariş açılmayacak.";
-    if (attempt?.status === "rejected") return "Satıcı siparişi reddetti.";
+      return "Waiting for the seller before placing another order.";
+    if (attempt?.status === "rejected") return "The seller declined the order.";
     if (attempt?.status === "cancelled" || attempt?.status === "expired")
-      return "Satıcı rezervasyonu kapandı.";
+      return "The seller closed the reservation.";
     if (selected?.sellerId === id) {
       if (id === "B" && a?.status === "rejected")
-        return "A reddettiği için seçildi.";
+        return "Selected after seller A declined.";
       if (
         id === "B" &&
         (aQuote?.rejection === "budget exceeded or invalid amount" ||
@@ -562,8 +570,8 @@ export default function Home() {
             aQuote.quote.sellerNet + aQuote.quote.platformFee >
               cap * 1_000_000))
       )
-        return "A bütçeyi aştığı için seçildi.";
-      return "Bütçeye uygun en hızlı teklif olarak seçildi.";
+        return "Selected because seller A exceeded your budget.";
+      return "Fastest eligible offer within your budget.";
     }
     if (
       record.rejection === "budget exceeded or invalid amount" ||
@@ -572,20 +580,20 @@ export default function Home() {
         Number.isFinite(q.platformFee) &&
         q.sellerNet + q.platformFee > cap * 1_000_000)
     )
-      return "Bütçe sınırını aşıyor.";
+      return "Over budget.";
     if (record.rejection === "requirements not met")
-      return "Paket koşulları karşılanmıyor.";
+      return "The offer does not meet your requirements.";
     if (record.rejection === "expired or invalid quote")
-      return "Teklifin süresi dolmuş veya teklif geçersiz.";
-    if (q?.reason && q.available === false) return q.reason;
+      return "This offer has expired or is invalid.";
+    if (q?.reason && q.available === false) return serviceMessage(q.reason);
     if (record.rejection === "delivery too slow")
-      return "Teslim süresi sınırını aşıyor.";
+      return "Exceeds the delivery deadline.";
     if (record.rejection || q?.unavailable || !Number.isFinite(q?.sellerNet))
-      return "Teklif doğrulanamadı.";
+      return "Could not verify this offer.";
     if (id === "B" && a?.status === "pending")
-      return "A yanıtı belirsiz; B için sipariş açılmadı.";
-    if (selected) return "Diğer uygun teklif daha hızlıydı.";
-    return "Teklif alındı; henüz satın alınmadı.";
+      return "Seller A’s response is unclear. No order was placed with B.";
+    if (selected) return "The other eligible offer was faster.";
+    return "Offer received. No purchase yet.";
   }
   function updateField(key, value) {
     setRequest((previous) => ({ ...previous, [key]: value }));
@@ -595,26 +603,26 @@ export default function Home() {
   function constraintSummary(raw) {
     try {
       const entries = Object.entries(JSON.parse(raw));
-      if (!entries.length) return "Eklenmedi";
+      if (!entries.length) return "No requirements";
       return entries
         .map(([k, v]) =>
           k === "country" && v === "DE"
-            ? "Almanya"
+            ? "Germany"
             : k === "dataGB"
               ? v + " GB"
               : k === "days"
-                ? v + " gün"
+                ? v + " days"
                 : k + " = " + String(v),
         )
         .join(" · ");
     } catch {
-      return "Düzenleniyor";
+      return "Editing";
     }
   }
   return (
     <main className="shell">
-      <nav className="index-nav" aria-label="Sayfa bölümleri">
-        {[["01", "Proje", "proje"], ["02", "Demo", "demo"], ["03", "Kaynak", "kaynak"]].map(([n, label, id]) =>
+      <nav className="index-nav" aria-label="Page sections">
+        {[["01", "Project", "proje"], ["02", "Demo", "demo"], ["03", "Source", "kaynak"]].map(([n, label, id]) =>
           <a key={id} href={`#${id}`} aria-current={section === id ? "location" : undefined}>
             <span>{n}</span>{label}
           </a>
@@ -622,18 +630,18 @@ export default function Home() {
       </nav>
       <header id="proje" className="intro">
         <h1>oldubitti<span>.</span></h1>
-        <p className="lede">Kişisel ajanlar için satın alma altyapısı.</p>
-        <p className="intro-copy">Ajan birden fazla satıcıdan teklif alır ve bütçene uyan en hızlı seçeneği bulur. Satıcının yanıtı kaybolursa aynı siparişi sorgular. Her görev için tek ödeme yapılır.</p>
+        <p className="lede">Purchasing infrastructure for personal agents.</p>
+        <p className="intro-copy">Your agent compares sellers and picks the fastest offer within your budget. If a seller’s reply gets lost, it checks the same order before trying another seller. Each task can pay out once.</p>
       </header>
       <section id="demo" className="demo" aria-labelledby="demo-title">
         <div className="chapter"><span>02</span><h2 id="demo-title">Demo</h2></div>
         <div className="demo-body">
-          <p className="example-title">{request.description === ESIM_PRESET.description ? "Almanya için mobil internet" : request.description || "Satın alma isteği"}</p>
-          <p className="example-terms">{constraintSummary(request.constraints)}{request.maxDeliverySeconds && ` · En geç ${request.maxDeliverySeconds} sn`} · En fazla {cap} test USDC</p>
+          <p className="example-title">{request.description === ESIM_PRESET.description ? "Mobile data for Germany" : request.description || "Purchase request"}</p>
+          <p className="example-terms">{constraintSummary(request.constraints)}{request.maxDeliverySeconds && ` · Delivery within ${request.maxDeliverySeconds} s`} · Budget: {cap} test USDC</p>
           <details className="brief">
-            <summary>İsteği düzenle</summary>
+            <summary>Edit request</summary>
           <div className="field-title">
-            <label htmlFor="description">Ürün veya hizmet</label>
+            <label htmlFor="description">Product or service</label>
             <button
               className="preset"
               type="button"
@@ -644,7 +652,7 @@ export default function Home() {
                 setError("");
               }}
             >
-              Almanya eSIM örneğini kullan
+              Use the Germany eSIM example
             </button>
           </div>
           <input
@@ -652,28 +660,28 @@ export default function Home() {
             value={request.description}
             maxLength={512}
             disabled={active || !!busy}
-            placeholder="Ne satın almak istiyorsun?"
+            placeholder="What would you like to buy?"
             onChange={(e) => updateField("description", e.target.value)}
           />
           <div className="form-row">
             <label>
-              Kategori
+              Category
               <input
-                aria-label="Kategori"
+                aria-label="Category"
                 value={request.category}
-                placeholder="Örn. esim"
+                placeholder="e.g. esim"
                 disabled={active || !!busy}
                 onChange={(e) => updateField("category", e.target.value)}
               />
             </label>
             <label>
-              Teslim süresi <small>· saniye</small>
+              Delivery time <small>· seconds</small>
               <input
                 type="number"
                 min="1"
                 step="1"
                 value={request.maxDeliverySeconds}
-                placeholder="İsteğe bağlı"
+                placeholder="Optional"
                 disabled={active || !!busy}
                 onChange={(e) =>
                   updateField("maxDeliverySeconds", e.target.value)
@@ -681,9 +689,9 @@ export default function Home() {
               />
             </label>
             <label>
-              Bütçe sınırı <small>· test USDC</small>
+              Budget limit <small>· test USDC</small>
               <input
-                aria-label="Bütçe sınırı"
+                aria-label="Budget limit"
                 type="number"
                 min="0.000001"
                 max="10"
@@ -696,11 +704,11 @@ export default function Home() {
           </div>
           <details className="conditions">
             <summary>
-              Zorunlu koşullar{" "}
+              Requirements{" "}
               <span>{constraintSummary(request.constraints)}</span>
             </summary>
             <label htmlFor="constraints">
-              Koşulların anahtar ve değerleri (JSON)
+              Requirement keys and values (JSON)
             </label>
             <textarea
               id="constraints"
@@ -710,26 +718,25 @@ export default function Home() {
               onChange={(e) => updateField("constraints", e.target.value)}
             />
             <p>
-              Her koşul sağlanmalı. Demo mağazaları Almanya için en çok 7 gün ve
-              5 GB eSIM sunar.
+              Demo stores offer a 5 GB eSIM for seven days in Germany. Every requirement must be met.
             </p>
           </details>
         </details>
         <div className="action-area">
           <button className="quote-action" disabled={!!busy || active} onClick={() => quote().catch(() => {})}>
-            {busy === "quotes" ? "Teklifler alınıyor…" : records.length ? "Teklifleri yenile" : "Teklifleri karşılaştır"} <span aria-hidden="true">→</span>
+            {busy === "quotes" ? "Getting offers…" : records.length ? "Refresh offers" : "Compare offers"} <span aria-hidden="true">→</span>
           </button>
           {HOSTED && showInvite && !session?.canPurchase && (
             <form className="invite" onSubmit={activate}>
-              <label htmlFor="invite">Prova davet kodu</label>
+              <label htmlFor="invite">Demo invite code</label>
               <input id="invite" type="password" autoComplete="off" value={invite} onChange={e => setInvite(e.target.value)} />
-              <button className="primary" disabled={!invite.trim() || !!busy}>Prova oturumunu aç</button>
+              <button className="primary" disabled={!invite.trim() || !!busy}>Open demo session</button>
             </form>
           )}
           {HOSTED && (!session?.canPurchase || (!session.ready && !intent?.taskId)) ? (
             <p className="action-note">{session?.canPurchase
-              ? "Bu prova oturumu kasa fonlama ve harcama onayı bekliyor."
-              : "Mağazalar test eSIM’i sunar. Satın alma, davetli oturumlarda açılır."}</p>
+              ? "This demo session is waiting for vault funding and spending approval."
+              : "The stores offer simulated eSIMs. Purchases require a demo invitation."}</p>
           ) : !HOSTED && !session?.ready ? (
             <button
               className="primary"
@@ -737,8 +744,8 @@ export default function Home() {
               onClick={() => prepare().catch(() => {})}
             >
               {busy === "prepare"
-                ? "Kasa hazırlanıyor…"
-                : "20 test USDC ile kasayı hazırla"}
+                ? "Preparing vault…"
+                : "Prepare vault with 20 test USDC"}
             </button>
           ) : (
             <button
@@ -747,20 +754,20 @@ export default function Home() {
               onClick={() => purchase().catch((e) => setError(e.message))}
             >
               {busy === "purchase"
-                ? "İşlem kontrol ediliyor…"
+                ? "Checking order…"
                 : active
-                  ? "Aynı görevi kontrol et"
-                  : `${cap} test USDC sınırıyla satın al`}
+                  ? "Check this order"
+                  : `Buy with a ${cap} test USDC limit`}
             </button>
           )}
           {(!HOSTED || session?.canPurchase) && <p className="action-note">
             {session?.ready ? (
               <>
-                Kullanılabilir {money(session.free)} USDC · Ayrılan{" "}
+                Available: {money(session.free)} USDC · Reserved:{" "}
                 {money(session.reserved)} USDC
               </>
             ) : (
-              HOSTED ? "Avalanche Fuji test USDC kullanılır." : "Kasa, yerel prova için test fonlarıyla hazırlanır."
+              HOSTED ? "This session uses test USDC on Avalanche Fuji." : "The local demo vault starts with test funds."
             )}
           </p>}
           {error && (
@@ -774,30 +781,30 @@ export default function Home() {
               onClick={newTask}
               disabled={locked || !!busy}
             >
-              Yeni görev başlat
+              Start a new task
             </button>
           )}
         </div>
         {(!HOSTED || session?.presenter) && <details className="settings">
-          <summary>Prova ayarları</summary>
+          <summary>Demo settings</summary>
           <div className="settings-content">
-            <label htmlFor="scenario">Satıcı davranışı</label>
+            <label htmlFor="scenario">Seller response</label>
             <select
               id="scenario"
               value={scenario}
               disabled={active || !!busy}
               onChange={(e) => setScenario(e.target.value)}
             >
-              <option value="normal">Normal akış</option>
-              <option value="reject">A reddeder</option>
-              <option value="lost-accept">A yanıtı kaybolur</option>
-              <option value="unresolved">A durumu belirsiz</option>
-              <option value="lost-delivery">Teslimat yanıtı kaybolur</option>
+              <option value="normal">Normal checkout</option>
+              <option value="reject">Seller A declines</option>
+              <option value="lost-accept">Seller A’s reply is lost</option>
+              <option value="unresolved">Seller A’s status is unknown</option>
+              <option value="lost-delivery">Delivery reply is lost</option>
             </select>
-            <p>Satıcı yanıtı belirsizse ikinci sipariş açılmaz.</p>
+            <p>An unknown seller response keeps the original order open.</p>
           </div>
         </details>}
-        <div className="offers" aria-label="Satıcı teklifleri">
+        <div className="offers" aria-label="Seller offers">
 
         {records.length > 0 && ["A", "B"].map((id) => {
           const record = records.find((r) => r.sellerId === id);
@@ -810,7 +817,7 @@ export default function Home() {
               <div className="offer-main">
                 <div>
                   <h3>
-                    {sellerName(id)} <span>· Satıcı {id}</span>
+                    {sellerName(id)} <span>· Seller {id}</span>
                   </h3>
                   <p>{offerReason(id, record)}</p>
                 </div>
@@ -822,16 +829,16 @@ export default function Home() {
                   </strong>
                   <span>
                     {priced && Number.isFinite(q.etaSeconds)
-                      ? `${q.etaSeconds} sn tahmini`
+                      ? `Est. ${q.etaSeconds} s`
                       : q?.available === false || q?.unavailable
-                        ? "Teklif yok"
+                        ? "No offer"
                         : "—"}
                   </span>
                 </div>
               </div>
               {store?.url && (
                 <a href={store.url} target="_blank" rel="noreferrer">
-                  {sellerName(id)} mağazası
+                  Visit {sellerName(id)}
                 </a>
               )}
             </div>
@@ -839,67 +846,65 @@ export default function Home() {
         })}
         {order?.status === "awaiting_expiry" && (
           <p className="state-note">
-            Uygun teklif kalmadı. Ayrılan bütçe, görev süresi dolduktan sonra
-            serbest bırakılabilir.
+            No eligible offers remain. Reserved funds can be released when the task expires.
           </p>
         )}
         </div>
         {order && <section className="result" aria-labelledby="result-title">
         <div className="section-header">
           <div>
-            <h2 id="result-title">Teslimat ve makbuz</h2>
+            <h2 id="result-title">Delivery and receipt</h2>
             <p role="status">
               {order
                 ? statusText[order.status] || order.status
-                : "Satın alma henüz başlamadı."}
+                : "Purchase has not started."}
             </p>
           </div>
           {visibleMs != null && (
             <span className="duration">
-              {(visibleMs / 1000).toLocaleString("tr-TR", {
+              {(visibleMs / 1000).toLocaleString("en-US", {
                 maximumFractionDigits: 2,
               })}{" "}
-              sn
+              s
             </span>
           )}
         </div>
         {order?.status === "seller_pending" && (
           <p className="state-note">
-            Satıcının yanıtı doğrulanana kadar başka sipariş açılmaz. Aynı
-            görevi kontrol edebilirsin.
+            The original order is awaiting confirmation. Check this task for updates.
           </p>
         )}
         {order?.status === "settling" && (
           <p className="state-note">
-            Ödeme sonucu kontrol ediliyor. Aynı görevi tekrar kontrol et.
+            Checking the payment outcome. Check this order for updates.
           </p>
         )}
         {order?.status === "paid" && (
           <p className="state-note">
-            Ödeme doğrulandı. Aynı siparişin teslimatı kontrol ediliyor.
+            Payment confirmed. Checking delivery for this order.
           </p>
         )}
         {order?.status === "payment_failed" && (
           <p className="state-note">
-            Ödeme başarısız oldu. Teslimat beklemeye alındı.
+            Payment failed. Delivery is on hold.
           </p>
         )}
         {order?.status === "rejected" && (
-          <p className="state-note">Görev reddedildi; ödeme yapılmadı.</p>
+          <p className="state-note">The task was declined. No payment was made.</p>
         )}
         {(order?.delivery?.value || order?.delivery?.code) && (
           <div className="delivery">
             <span>
               {order.delivery.kind === "esim-code" || order.delivery.code
-                ? "Test eSIM kodu"
-                : "Teslimat"}
+                ? "Test eSIM code"
+                : "Delivery"}
             </span>
             <strong>{order.delivery.value ?? order.delivery.code}</strong>
           </div>
         )}
         <dl className="receipt">
           <div>
-            <dt>Satıcı</dt>
+            <dt>Seller</dt>
             <dd>
               {selected
                 ? `${sellerName(selected.sellerId)} · ${selected.sellerId}`
@@ -907,7 +912,7 @@ export default function Home() {
             </dd>
           </div>
           <div>
-            <dt>Satıcıya ödenen</dt>
+            <dt>Paid to seller</dt>
             <dd>
               {typeof receipt?.sellerNet === "number"
                 ? `${money(receipt.sellerNet)} USDC`
@@ -915,7 +920,7 @@ export default function Home() {
             </dd>
           </div>
           <div>
-            <dt>Platform payı</dt>
+            <dt>Platform fee</dt>
             <dd>
               {typeof receipt?.platformFee === "number"
                 ? `${money(receipt.platformFee)} USDC`
@@ -923,7 +928,7 @@ export default function Home() {
             </dd>
           </div>
           <div>
-            <dt>Serbest bırakılan</dt>
+            <dt>Funds released</dt>
             <dd>
               {typeof receipt?.released === "number"
                 ? `${money(receipt.released)} USDC`
@@ -931,27 +936,27 @@ export default function Home() {
             </dd>
           </div>
           <div className="receipt-total">
-            <dt>Toplam ödeme</dt>
+            <dt>Total paid</dt>
             <dd>{orderTotal === null ? "—" : `${money(orderTotal)} USDC`}</dd>
           </div>
         </dl>
         {receipt?.txHash && (
           <div className="transaction">
-            <span>{HOSTED ? "Fuji işlem kimliği" : "Yerel işlem kimliği"}</span>
+            <span>{HOSTED ? "Fuji transaction ID" : "Local transaction ID"}</span>
             {HOSTED ? <a href={`https://testnet.snowtrace.io/tx/${receipt.txHash}`} target="_blank" rel="noreferrer"><code>{receipt.txHash}</code></a> : <code>{receipt.txHash}</code>}
           </div>
         )}
         {order?.timeline?.length > 0 && (
           <details className="history">
-            <summary>Görev adımları</summary>
+            <summary>Task history</summary>
             <ol>
               {order.timeline.map((item, i) => (
                 <li key={`${item.type}-${i}`}>
                   <span>
                     {labels[item.type] || item.type}
-                    {item.sellerId ? ` · Satıcı ${item.sellerId}` : ""}
+                    {item.sellerId ? ` · Seller ${item.sellerId}` : ""}
                   </span>
-                  <time>{new Date(item.at).toLocaleTimeString("tr-TR")}</time>
+                  <time>{new Date(item.at).toLocaleTimeString("en-US")}</time>
                 </li>
               ))}
             </ol>
@@ -959,19 +964,19 @@ export default function Home() {
         )}
         {order?.taskId && (
           <p className="task-id">
-            Görev kimliği <code>{order.taskId}</code>
+            Task ID <code>{order.taskId}</code>
           </p>
         )}
         </section>}
         </div>
       </section>
       <section id="kaynak" aria-labelledby="source-title" className="sources">
-        <div className="chapter"><span>03</span><h2 id="source-title">Kaynak</h2></div>
+        <div className="chapter"><span>03</span><h2 id="source-title">Source</h2></div>
         <div className="source-content">
-          <p>{HOSTED ? "Kasa Avalanche Fuji üzerinde çalışıyor." : "Bu prova yerel Anvil zincirinde çalışıyor."}
-            {HOSTED && session?.chain?.status === "reachable" && ` Serbest bakiye: ${money(session.chain.free)} test USDC.`}</p>
+          <p>{HOSTED ? "The vault runs on Avalanche Fuji." : "This demo runs on a local Anvil chain."}
+            {HOSTED && session?.chain?.status === "reachable" && ` Available balance: ${money(session.chain.free)} test USDC.`}</p>
           <div className="source-links">
-            <a href="https://testnet.snowtrace.io/address/0x683E7e563e516F28dAD42d4929C89e11E32f4a75" target="_blank" rel="noreferrer">Fuji kasası ↗</a>
+            <a href="https://testnet.snowtrace.io/address/0x683E7e563e516F28dAD42d4929C89e11E32f4a75" target="_blank" rel="noreferrer">Fuji vault ↗</a>
             <a href="https://github.com/ozgureyilmaz/oldubitti" target="_blank" rel="noreferrer">GitHub ↗</a>
           </div>
         </div>
