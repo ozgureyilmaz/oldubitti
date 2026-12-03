@@ -34,7 +34,18 @@
       "verified": true
     }
   ],
-  "demoTransactions": [],
+  "demoTransactions": [
+    {
+      "what": "Hosted agent received 0.02 test AVAX for Fuji gas",
+      "chainId": 43113,
+      "txHash": "0xda9ec03ccf2d61063308bfd394e226d4ff189942a7e51430c49b7cd2600f8af3"
+    },
+    {
+      "what": "The owner granted the hosted agent 10 test USDC per task and 20 total with two approved sellers",
+      "chainId": 43113,
+      "txHash": "0xc8414a13d28cec554792eb18bbe7864ff01868c9c6a43920af0864a84f0dd929"
+    }
+  ],
   "mocked": [
     "Local rehearsal uses an Anvil node and a mock six-decimal ERC-20.",
     "Both eSIM merchants, their inventory, delivery estimates and non-activating codes are simulated."

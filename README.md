@@ -39,7 +39,12 @@ The deployed vault's token is native Fuji test USDC (`0x5425890298aed601595a70AB
 
 ### 3.2 Transactions the demo shows
 
-The public receipt above covers contract creation. A Fuji purchase and its settlement receipt are pending. Every local drill checks EVM logs and token balances. The local hashes belong only to that drill.
+| Step | Fuji receipt | Verified result |
+|---|---|---|
+| Agent gas | [Block 62,042,121](https://testnet.snowtrace.io/tx/0xda9ec03ccf2d61063308bfd394e226d4ff189942a7e51430c49b7cd2600f8af3) | The owner's transfer increased the hosted agent's balance by 0.02 test AVAX. |
+| Spending grant | [Block 62,042,125](https://testnet.snowtrace.io/tx/0xc8414a13d28cec554792eb18bbe7864ff01868c9c6a43920af0864a84f0dd929) | Grant 1 authorizes the hosted agent and both seller payouts with 10 test USDC per task and 20 total. |
+
+The x402 funding and Fuji purchase receipts are pending. The separate local drills check EVM logs and token balances on Anvil.
 
 ### 3.3 Own Avalanche L1
 
@@ -193,7 +198,7 @@ scripts/              Read-only Fuji checks and unsigned transaction preparation
 | Seller fallback, ambiguous acceptance and delivery recovery | Working locally | HTTP suite checks all three outcomes against balances |
 | eSIM offers, ETA, inventory and codes | Mock | Independent simulated merchants. Codes do not activate service. |
 | Buyer site tools | Local rehearsal | Current generic schema exercised through Chrome’s native WebMCP registry on local Anvil, including lost acceptance, duplicate invocation and a read-only order lookup. An earlier eSIM-specific version also ran in the ChatGPT in-app browser. The current Dot-to-Fuji flow awaits rehearsal. |
-| Fuji | Vault deployed and verified | Successful creation receipt and exact source match. Funding, grant and purchase receipts pending. |
+| Fuji | Vault deployed and verified | Successful creation, agent gas and spending grant receipts. The vault source is verified. Funding and purchase receipts are pending. |
 | x402 funding | Live 402 challenge | The authorized endpoint advertises exact Fuji USDC and the deployed vault. The owner-signed settlement receipt is pending. |
 | Hosting and agent rehearsal | Public HTTPS | Three signed-out entry points. Grok Bot verified live read-only quotes. Dot access and agent purchase evidence pending. |
 
