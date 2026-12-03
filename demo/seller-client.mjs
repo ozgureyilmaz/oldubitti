@@ -8,13 +8,13 @@ const same = (a, b) => typeof a === 'string' && typeof b === 'string' && a.toLow
 const safe = (n) => Number.isSafeInteger(n) && n >= 0;
 
 /** Authenticated merchant client; buyer session capabilities never cross this boundary. */
-export function createSellerClient({ id, url, signer, payout, bearerToken, vaultAddress, timeoutMs = 5000 }) {
+export function createSellerClient({ id, url, signer, payout, bearerToken, vaultAddress, timeoutMs = 5000, fetcher = fetch }) {
   if (!['A', 'B'].includes(id) || !addr.test(signer || '') || !addr.test(payout || '') || !addr.test(vaultAddress || '') || !bearerToken || !Number.isSafeInteger(timeoutMs) || timeoutMs < 1) throw new Error('Invalid seller client configuration');
   const base = new URL(url);
   if (!['http:', 'https:'].includes(base.protocol) || base.username || base.password || base.search || base.hash || (base.protocol === 'http:' && !['127.0.0.1', 'localhost', '[::1]'].includes(base.hostname))) throw new Error('Seller URL must use HTTPS or local loopback');
   const scenario = (mode) => id === 'B' && mode !== 'lost-delivery' ? 'normal' : (mode || 'normal');
   async function post(path, body) {
-    const response = await fetch(new URL(path, base), {
+    const response = await fetcher(new URL(path, base), {
       method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${bearerToken}` },
       body: JSON.stringify({ vaultAddress, ...body }), redirect: 'error', signal: AbortSignal.timeout(timeoutMs)
     });

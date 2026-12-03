@@ -2,12 +2,13 @@ const money = value => new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2
 const count = value => new Intl.NumberFormat('tr-TR').format(value);
 
 /** Render only aggregate data; order IDs, transaction hashes and codes stay private. */
-export function renderDashboard({ sellerId, network, stats, quotes }) {
+export function renderDashboard({ sellerId, network, stats, quotes, statsAvailable = true }) {
   const fast = sellerId === 'A';
   const name = fast ? 'Hızlı Hat' : 'Ekonomik Hat';
   const accent = fast ? '#5d5576' : '#416b5d';
-  const networkText = network === 'local-anvil' ? 'Yerel Anvil · Fuji provası' : network === 'fuji-target' ? 'Fuji hedefi · ağ kanıtlanmadı' : 'Ağ belirtilmedi';
-  const stat = (key, label, value) => `<div class="status-row"><dt>${label}</dt><dd data-stat="${key}">${count(value)}</dd></div>`;
+  const networkText = network === 'local-anvil' ? 'Yerel Anvil · Fuji provası' : network === 'fuji' ? 'Avalanche Fuji · Test ağı' : network === 'fuji-target' ? 'Fuji hedefi · ağ kanıtlanmadı' : 'Ağ belirtilmedi';
+  const stat = (key, label, value) => `<div class="status-row"><dt>${label}</dt><dd data-stat="${key}">${statsAvailable ? count(value) : '—'}</dd></div>`;
+  const total = (value) => statsAvailable ? money(value) : '—';
   return `<!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>${name} · Oldubitti</title>
 <style>
@@ -16,7 +17,7 @@ export function renderDashboard({ sellerId, network, stats, quotes }) {
 </style></head><body><header><div class="top"><a class="brand" href="/" aria-label="${name} ana sayfa">oldubitti<span>.</span></a><span class="tag">${networkText}</span></div></header>
 <main class="wrap"><div class="intro"><div><p class="eyebrow">SATICI ${sellerId} / SİMÜLASYON</p><h1>${name}</h1><p class="description">Almanya için test eSIM teklifi ve anonim sipariş özeti.</p></div><a class="refresh" href="/">Yenile</a></div>
 <div class="grid"><div><section class="panel" aria-labelledby="offer-title"><div class="section-head"><h2 id="offer-title">Paket</h2><span>Test ürünü</span></div><div class="offer"><div><h3>Almanya veri paketi</h3><p>7 gün boyunca 5 GB</p></div><div class="price">${fast ? '9,50' : '8,50'} <small>test USDC · toplam</small></div></div><div class="product-details"><dl><dt>Tahmini hazırlık</dt><dd>${fast ? '3' : '8'} saniye</dd></dl><dl><dt>Satıcıya ayrılan</dt><dd>${fast ? '9,00' : '8,00'} test USDC</dd></dl></div><p class="disclosure">Test eSIM kodu mobil hizmeti etkinleştirmez.</p></section>
-<section class="panel" aria-labelledby="revenue-title"><div class="section-head"><h2 id="revenue-title">Doğrulanmış ödemeler</h2><span>test USDC</span></div><div class="finance"><div><div class="metric-label">Toplam satıcı payı</div><div class="metric-value" data-stat="verifiedNet">${money(stats.verifiedNet)} <small>USDC</small></div></div><div><div class="metric-label">Teslim edilenlerin payı</div><div class="metric-value" data-stat="deliveredNet">${money(stats.deliveredNet)} <small>USDC</small></div></div></div><p class="hint">Satıcının teslimat sırasında doğruladığı ödemeler.</p></section></div>
+<section class="panel" aria-labelledby="revenue-title"><div class="section-head"><h2 id="revenue-title">Doğrulanmış ödemeler</h2><span>test USDC</span></div><div class="finance"><div><div class="metric-label">Toplam satıcı payı</div><div class="metric-value" data-stat="verifiedNet">${total(stats.verifiedNet)} <small>USDC</small></div></div><div><div class="metric-label">Teslim edilenlerin payı</div><div class="metric-value" data-stat="deliveredNet">${total(stats.deliveredNet)} <small>USDC</small></div></div></div><p class="hint">Satıcının teslimat sırasında doğruladığı ödemeler.</p></section></div>
 <section class="panel" aria-labelledby="activity-title"><div class="section-head"><h2 id="activity-title">Sipariş özeti</h2></div><dl class="counts">${stat('quotes','Verilen teklifler',quotes)}${stat('accepted','Kabul edilen siparişler',stats.accepted)}${stat('rejected','Reddedilen istekler',stats.rejected)}${stat('unverified','Ödemesi henüz doğrulanmayan',stats.unverified)}${stat('paidPending','Ödendi · teslim bekliyor',stats.paidPending)}${stat('delivered','Teslim edilen',stats.delivered)}${stat('expired','Serbest bırakılan',stats.expired)}</dl><p class="hint">Kabul sayısına daha sonra serbest bırakılan rezervasyonlar dahildir.</p></section></div>
 </main></body></html>`;
 }

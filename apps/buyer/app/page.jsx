@@ -32,6 +32,7 @@ const EMPTY_REQUEST = {
   maxDeliverySeconds: "",
 };
 const STORAGE = "oldubitti.intent.v1";
+const HOSTED = process.env.NEXT_PUBLIC_OLDUBITTI_HOSTED === "1";
 const SCENARIOS = [
   "normal",
   "reject",
@@ -161,6 +162,8 @@ export default function Home() {
   const [busy, setBusy] = useState(""),
     [error, setError] = useState(""),
     [visibleMs, setVisibleMs] = useState(null);
+  const [showInvite, setShowInvite] = useState(false);
+  const [invite, setInvite] = useState("");
 
   const refreshSession = useCallback(async () => {
     const value = await api("/api/session");
@@ -169,13 +172,15 @@ export default function Home() {
   }, []);
   useEffect(() => {
     let mounted = true;
+    if (HOSTED && new URLSearchParams(location.search).get("rehearsal") === "1") setShowInvite(true);
     refreshSession()
       .then(async (currentSession) => {
         if (!mounted) return;
         const saved = loadIntent();
         if (!saved) return;
         if (
-          !currentSession.ready ||
+          !(HOSTED ? currentSession.canPurchase : currentSession.ready) ||
+          (HOSTED && saved.sessionId !== currentSession.sessionId) ||
           (saved.vaultAddress &&
             saved.vaultAddress !== currentSession.vaultAddress)
         ) {
@@ -201,7 +206,7 @@ export default function Home() {
         }
       })
       .catch(() => {
-        if (mounted) setError("Yerel demo kaydına ulaşılamadı.");
+        if (mounted) setError("Oturum durumuna ulaşılamadı.");
       });
     return () => {
       mounted = false;
@@ -293,7 +298,8 @@ export default function Home() {
   );
   const purchase = useCallback(
     async (override) => {
-      if (!session?.ready) throw new Error("Önce test kasasını hazırla.");
+      if (!session?.ready && !(HOSTED && session?.canPurchase && loadIntent()?.taskId))
+        throw new Error(HOSTED ? "Kasa fonlama ve harcama onayı bekliyor." : "Önce test kasasını hazırla.");
       if (!override && !/^\d+(?:\.\d{1,6})?$/.test(String(cap)))
         throw new Error("Bütçeyi en fazla altı ondalık basamakla gir.");
       const chosenCap = override?.cap ?? Math.round(Number(cap) * 1_000_000);
@@ -322,6 +328,7 @@ export default function Home() {
           "oldubitti-purchase-intent",
           async () => {
             let current = loadIntent();
+            if (HOSTED && current?.sessionId !== session.sessionId) current = null;
             if (current) {
               const savedRequirements = normalizeRequirements(
                 current.requirements,
@@ -341,6 +348,7 @@ export default function Home() {
             if (!current) {
               current = {
                 vaultAddress: session.vaultAddress,
+                sessionId: session.sessionId,
                 requestId: override?.requestId || crypto.randomUUID(),
                 requirements,
                 cap: chosenCap,
@@ -440,11 +448,11 @@ export default function Home() {
       annotations: { readOnlyHint: true },
       execute: ({ requirements }) => quote(requirements),
     });
-    register({
+    if (!HOSTED || session?.canPurchase) register({
       name: "fulfill_purchase",
       title: "Satın alma görevini yürüt",
       description:
-        "Yerel test kasasından satın alma başlatır veya aynı istek kimliğini sürdürür. İşlem ödeme yapabilir.",
+        "Yetkili test kasasından satın alma başlatır veya aynı istek kimliğini sürdürür. İşlem ödeme yapabilir.",
       inputSchema: {
         type: "object",
         properties: {
@@ -456,7 +464,7 @@ export default function Home() {
             maximum: 10000000,
             description: "Mikro test USDC cinsinden bütçe",
           },
-          scenario: { type: "string", enum: SCENARIOS },
+          ...(!HOSTED || session?.presenter ? { scenario: { type: "string", enum: SCENARIOS } } : {}),
         },
         required: ["requirements", "requestId", "cap"],
         additionalProperties: false,
@@ -495,7 +503,20 @@ export default function Home() {
       execute: ({ taskId }) => getOrder(taskId),
     });
     return () => lifecycle.abort();
-  }, [quote, purchase, getOrder]);
+  }, [quote, purchase, getOrder, session?.canPurchase, session?.presenter]);
+
+  async function activate(event) {
+    event.preventDefault();
+    setBusy("invite");
+    setError("");
+    try {
+      await api("/api/activate", {token:invite.trim()});
+      setInvite("");
+      location.replace("/");
+    } catch (e) {
+      setError(e.message);
+    } finally { setBusy(""); }
+  }
 
   const active = !!intent,
     locked = active && !terminal.has(order?.status);
@@ -588,7 +609,7 @@ export default function Home() {
         <a className="brand" href="/">
           oldubitti<span>.</span>
         </a>
-        <span className="network">Yerel Anvil · Fuji provası</span>
+        <span className="network">{HOSTED ? "Avalanche Fuji · Test ağı" : "Yerel Anvil · Fuji provası"}</span>
       </header>
       <section className="request" aria-labelledby="request-title">
         <h1 id="request-title">Satın alma isteği</h1>
@@ -681,7 +702,18 @@ export default function Home() {
           </details>
         </div>
         <div className="action-area">
-          {!session?.ready ? (
+          {HOSTED && showInvite && !session?.canPurchase && (
+            <form className="invite" onSubmit={activate}>
+              <label htmlFor="invite">Prova davet kodu</label>
+              <input id="invite" type="password" autoComplete="off" value={invite} onChange={e => setInvite(e.target.value)} />
+              <button className="primary" disabled={!invite.trim() || !!busy}>Prova oturumunu aç</button>
+            </form>
+          )}
+          {HOSTED && (!session?.canPurchase || (!session.ready && !intent?.taskId)) ? (
+            <p className="action-note">{session?.canPurchase
+              ? "Bu prova oturumu kasa fonlama ve harcama onayı bekliyor."
+              : "Teklifler örnek eSIM mağazalarından gelir. Canlı harcama yetkili prova oturumlarında açılır."}</p>
+          ) : !HOSTED && !session?.ready ? (
             <button
               className="primary"
               disabled={!session || !!busy}
@@ -704,16 +736,22 @@ export default function Home() {
                   : `${cap} test USDC sınırıyla satın al`}
             </button>
           )}
-          <p className="action-note">
+          {(!HOSTED || session?.canPurchase) && <p className="action-note">
             {session?.ready ? (
               <>
                 Kullanılabilir {money(session.free)} USDC · Ayrılan{" "}
                 {money(session.reserved)} USDC
               </>
             ) : (
-              "Kasa, yerel prova için test fonlarıyla hazırlanır."
+              HOSTED ? "Avalanche Fuji test USDC kullanılır." : "Kasa, yerel prova için test fonlarıyla hazırlanır."
             )}
-          </p>
+          </p>}
+          {HOSTED && session?.chain && (
+            <p className="action-note">
+              {session.chain.status === "reachable" ? `Fuji kasası · ${money(session.chain.free)} test USDC kullanılabilir` : "Fuji kasa durumu geçici olarak okunamadı"}{" · "}
+              <a href={`https://testnet.snowtrace.io/address/${session.chain.vaultAddress}`} target="_blank" rel="noreferrer">Kasayı explorer’da gör</a>
+            </p>
+          )}
           {error && (
             <p role="alert" className="error">
               {error}
@@ -729,7 +767,7 @@ export default function Home() {
             </button>
           )}
         </div>
-        <details className="settings">
+        {(!HOSTED || session?.presenter) && <details className="settings">
           <summary>Prova ayarları</summary>
           <div className="settings-content">
             <label htmlFor="scenario">Satıcı davranışı</label>
@@ -747,7 +785,7 @@ export default function Home() {
             </select>
             <p>Satıcı yanıtı belirsizse ikinci sipariş açılmaz.</p>
           </div>
-        </details>
+        </details>}
       </section>
       <section className="offers" aria-labelledby="offers-title">
         <div className="section-header">
@@ -901,8 +939,8 @@ export default function Home() {
         </dl>
         {receipt?.txHash && (
           <div className="transaction">
-            <span>Yerel işlem kimliği</span>
-            <code>{receipt.txHash}</code>
+            <span>{HOSTED ? "Fuji işlem kimliği" : "Yerel işlem kimliği"}</span>
+            {HOSTED ? <a href={`https://testnet.snowtrace.io/tx/${receipt.txHash}`} target="_blank" rel="noreferrer"><code>{receipt.txHash}</code></a> : <code>{receipt.txHash}</code>}
           </div>
         )}
         {order?.timeline?.length > 0 && (
@@ -928,7 +966,7 @@ export default function Home() {
         )}
       </section>
       <footer>
-        Yerel test fonları · Demo mağazalarının teslimatları simülasyondur
+        {HOSTED ? "Fuji test USDC" : "Yerel test fonları"} · Demo mağazalarının teslimatları simülasyondur
       </footer>
     </main>
   );

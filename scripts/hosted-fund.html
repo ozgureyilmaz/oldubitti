@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oldubitti · Fuji prova onayları</title>
+<style>
+:root{color-scheme:light;font:16px/1.5 system-ui,sans-serif;color:#282824;background:#f8f8f4}body{max-width:660px;margin:7vh auto;padding:0 24px}h1{margin:.3rem 0;line-height:1.2}p{color:#555650}section{border-top:1px solid #deded6;padding:12px 0 20px}button{border:0;border-radius:5px;background:#244e36;color:white;padding:10px 14px;font:inherit;cursor:pointer}button:disabled{opacity:.55;cursor:default}code{overflow-wrap:anywhere}a{color:#244e36}#status{min-height:3em}
+</style>
+</head>
+<body>
+<h1>Fuji prova onayları</h1>
+<p>Avalanche Fuji 43113 · MetaMask</p>
+<p>Kasayı ve işlem tutarlarını MetaMask’ta kontrol et. Yetki bitince kalan AVAX ajan adresinde kalır.</p>
+<p>Kasa <code id="vault"></code></p>
+<section>
+<h2>1. Kasa fonlama</h2>
+<p>20 test USDC, x402 v2 exact imzasıyla alıcı kasasına gider.</p>
+<button id="fund" disabled>MetaMask’ta 20 test USDC’yi incele</button>
+<button id="check" disabled>Ödeme durumunu kontrol et</button>
+</section>
+<section>
+<h2>2. Ajanın işlem ücreti</h2>
+<p><span id="gas"></span> test AVAX, <code id="agent"></code> adresine gider.</p>
+<button id="gas-btn" disabled>MetaMask’ta test AVAX’ı incele</button>
+</section>
+<section>
+<h2>3. Sınırlı harcama yetkisi</h2>
+<p>Görev başına 10 ve toplamda 20 test USDC. Yalnızca bu prova için tanımlanan iki satıcı.</p>
+<button id="grant" disabled>MetaMask’ta harcama yetkisini incele</button>
+</section>
+<p id="status" role="status"></p>
+<script>
+const el = id => document.getElementById(id);
+const same = (a,b) => typeof a === 'string' && a.toLowerCase() === b.toLowerCase();
+const announced = [];
+window.addEventListener('eip6963:announceProvider',e => {
+  if (e.detail?.info?.rdns === 'io.metamask') announced.push(e.detail.provider);
+});
+window.dispatchEvent(new Event('eip6963:requestProvider'));
+let setup, active = false, lastTx = {};
+const get = async (path,options) => {
+  const res = await fetch(path,options);
+  const body = await res.json();
+  if (!res.ok) throw Error(body.error || 'İstek tamamlanamadı.');
+  return body;
+};
+async function refresh() {
+  setup = await get('/setup');
+  el('vault').textContent = setup.expected.vaultAddress;
+  el('agent').textContent = setup.expected.agent;
+  el('gas').textContent = setup.gasAvax;
+  el('fund').disabled = active || setup.payment.status !== 402;
+  el('check').disabled = active;
+  el('grant').disabled = active || setup.grantApplied || !!lastTx.grant;
+  el('gas-btn').disabled = active || setup.gasValue === '0x0' || !!lastTx.gas;
+}
+async function signer() {
+  const wallet = announced[0] || (window.ethereum?.isMetaMask ? window.ethereum : null);
+  if (!wallet) throw Error('MetaMask uzantısı bulunamadı.');
+  if (await wallet.request({method:'eth_chainId'}) !== '0xa869') throw Error('MetaMask’ta Avalanche Fuji 43113 ağını seç.');
+  const [account] = await wallet.request({method:'eth_requestAccounts'});
+  if (!same(account, setup.expected.owner)) throw Error('MetaMask’ta kasa sahibi hesabını seç.');
+  return {wallet,account};
+}
+const fields = [
+  ['from','address'],['to','address'],['value','uint256'],['validAfter','uint256'],['validBefore','uint256'],['nonce','bytes32']
+].map(([name,type]) => ({name,type}));
+const hex = bytes => '0x'+Array.from(bytes,b => b.toString(16).padStart(2,'0')).join('');
+async function submit(payment) {
+  const answer = await get('/payment',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payment ?? {})});
+  if (answer.status === 200 && answer.result?.success) {
+    const proof = answer.result;
+    if (!same(proof.payTo,setup.expected.vaultAddress) || proof.amount !== setup.expected.amount || proof.network !== 'eip155:43113')
+      throw Error('Ödeme makbuzu beklenen kasayla eşleşmedi.');
+    return 'x402 fonlaması doğrulandı. İşlem '+proof.transaction;
+  }
+  if (answer.status === 202) return 'Ödeme zincirde kontrol ediliyor. Aynı ödemeyi durum düğmesiyle kontrol et.';
+  if (answer.status === 402) return 'Kasa, x402 imzasını bekliyor.';
+  throw Error(answer.result?.error || 'Ödeme doğrulanamadı.');
+}
+async function fund() {
+  const {expected,terms,payment} = setup;
+  const offer = payment.challenge;
+  const accepted = offer?.accepts?.[0];
+  if (offer?.x402Version !== 2 || offer?.accepts?.length !== 1 ||
+      offer.resource?.url !== 'https://oldubitti.solodot.io/api/fund' ||
+      accepted?.scheme !== 'exact' || accepted.network !== 'eip155:43113' ||
+      accepted.amount !== expected.amount || !same(accepted.asset,expected.usdc) ||
+      !same(accepted.payTo,expected.vaultAddress) || accepted.maxTimeoutSeconds !== 300 ||
+      accepted.extra?.name !== 'USD Coin' || accepted.extra?.version !== '2' ||
+      accepted.extra?.assetTransferMethod !== 'eip3009') throw Error('x402 challenge beklenen ağ, token, kasa ve tutarla eşleşmedi.');
+  const {wallet,account} = await signer();
+  const now = Math.floor(Date.now()/1000);
+  const authorization = {from:account,to:accepted.payTo,value:accepted.amount,
+    validAfter:String(now-45),validBefore:String(now+accepted.maxTimeoutSeconds),nonce:hex(crypto.getRandomValues(new Uint8Array(32)))};
+  const types = {
+    EIP712Domain:[['name','string'],['version','string'],['chainId','uint256'],['verifyingContract','address']].map(([name,type])=>({name,type})),
+    TransferWithAuthorization:fields,
+  };
+  const signature = await wallet.request({method:'eth_signTypedData_v4',params:[account,JSON.stringify({
+    types, primaryType:'TransferWithAuthorization',
+    domain:{name:terms.extra.name,version:terms.extra.version,chainId:43113,verifyingContract:expected.usdc},
+    message:authorization
+  })]});
+  return submit({x402Version:2,resource:offer.resource,accepted,payload:{authorization,signature}});
+}
+async function transact(kind) {
+  const {wallet,account} = await signer();
+  const args = kind === 'grant'
+    ? {to:setup.expected.vaultAddress,data:setup.grantData,value:'0x0'}
+    : {to:setup.expected.agent,value:setup.gasValue};
+  const hash = await wallet.request({method:'eth_sendTransaction',params:[{from:account,chainId:'0xa869',...args}]});
+  lastTx[kind] = hash;
+  return 'MetaMask işlemi gönderdi. Fuji makbuzu '+hash;
+}
+function bind(id,action) {
+  el(id).addEventListener('click',async () => {
+    if (active) return;
+    active = true;
+    for (const button of document.querySelectorAll('button')) button.disabled = true;
+    try { el('status').textContent = await action(); }
+    catch (error) {el('status').textContent = error.code === 4001 ? 'MetaMask isteği iptal edildi.' : error.message;}
+    finally {active = false; await refresh().catch(() => {});}
+  });
+}
+bind('fund',fund);
+bind('check',() => submit());
+bind('gas-btn',() => transact('gas'));
+bind('grant',() => transact('grant'));
+refresh().catch(error => {el('status').textContent = error.message;});
+</script>
+</body>
+</html>

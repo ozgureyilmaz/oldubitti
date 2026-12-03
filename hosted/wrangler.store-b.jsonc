@@ -1,0 +1,22 @@
+{
+  "name": "oldubitti-ekonomik-hat",
+  "main": "./store.js",
+  "compatibility_date": "2026-12-03",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "SELLER_ID": "B"
+  },
+  "routes": [
+    {
+      "pattern": "oldubitti-ekonomik-hat.solodot.io",
+      "custom_domain": true
+    }
+  ],
+  "services": [
+    {
+      "binding": "BUYER",
+      "service": "oldubitti"
+    }
+  ]
+}

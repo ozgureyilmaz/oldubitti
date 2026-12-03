@@ -1,0 +1,22 @@
+{
+  "name": "oldubitti-hizli-hat",
+  "main": "./store.js",
+  "compatibility_date": "2026-12-03",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "SELLER_ID": "A"
+  },
+  "routes": [
+    {
+      "pattern": "oldubitti-hizli-hat.solodot.io",
+      "custom_domain": true
+    }
+  ],
+  "services": [
+    {
+      "binding": "BUYER",
+      "service": "oldubitti"
+    }
+  ]
+}

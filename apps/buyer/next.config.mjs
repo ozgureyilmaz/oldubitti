@@ -1,1 +1,6 @@
-export default { output: 'export', poweredByHeader: false, devIndicators: false };
+export default {
+  output: 'export',
+  ...(process.env.NEXT_PUBLIC_OLDUBITTI_HOSTED === '1' ? { distDir:'dist' } : {}),
+  poweredByHeader: false,
+  devIndicators: false,
+};

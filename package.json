@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "pnpm --filter @oldubitti/buyer build && forge build --root contracts",
-    "test": "pnpm -r --if-present test && forge test --root contracts && node --test demo/*.test.mjs",
+    "test": "pnpm -r --if-present test && forge test --root contracts && node --test demo/*.test.mjs hosted/*.test.js",
     "demo": "node demo/start.mjs",
     "test:e2e": "node --test demo/flow.test.mjs"
   },
