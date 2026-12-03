@@ -7,6 +7,10 @@
 - [ ] Özel takım sayfanda **1. adım** kaydedilmediyse yerel ön hazırlık taslağındaki yanıtları gir ve “Formu kaydet” düğmesine bas. Track olarak **Payments & Stablecoin Finance** seç. 5. alana Avalanche ve Fuji’de ilk geliştirme deneyimin olduğunu yaz, 7. alanı boş bırak. Kickoff’ta cuma sabahı mentor eşleşmesi için bu yanıtların kullanılacağı belirtildi.
 - [ ] Repo biçimini organizatörle netleştir. Bu repo bağımsız olarak açıldı. Kickoff mesajında şablona uyumun yeterli olduğu, yazılı rehberde ise fork gerektiği belirtiliyor. Sorulacak soru: “Oldubitti resmî şablonun dosyalarını ve README yapısını kullanıyor. Bu repo linkini olduğu gibi teslim edebilir miyim?”
 
+## Pazar ihtiyacı ve sunum
+
+- [ ] Agentic commerce talebindeki değişimi gösteren tweetleri ve veri kaynaklarını paylaş. Sunumun “Neden şimdi?” bölümünde kullanacağımız her sayı için ilk kaynağı, ölçülen davranışı (ajan yönlendirmesi, tamamlanan sipariş veya harcama) ve karşılaştırılan dönemleri doğrulayalım. Oldubitti’nin çok satıcılı satın alma akışına doğrudan ihtiyaç gösteren kullanıcı örneklerini de [pilot bulgularıyla](docs/plans/06-scoring-pilot-and-submission.md) birlikte değerlendirelim.
+
 ## Kişisel ajan ve demo
 
 - [ ] Demo uygulaması yayına çıktığında kendi Dot oturumunda aç. İstenirse site erişimine izin ver. Fuji test cüzdanında gösterilen ağ, harcama limiti ve satıcı koşullarını kontrol ederek demo yetkisini onayla.
