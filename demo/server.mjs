@@ -81,7 +81,9 @@ export async function startDemo({port = 0, taskSeconds = 180, reconcileMs = 2000
       const url = new URL(req.url,'http://' + host);
       if (!url.pathname.startsWith('/api/')) {
         if (req.method !== 'GET') throw bad(405,'Method not allowed');
-        const path = resolve(assets,'.' + decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname));
+        const slug = decodeURIComponent(url.pathname).replace(/\/$/,'');
+        const filename = !slug ? '/index.html' : extname(slug) ? slug : slug + '.html';
+        const path = resolve(assets,'.' + filename);
         if (!path.startsWith(resolve(assets) + sep)) throw bad(404,'Not found');
         const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.woff2':'font/woff2','.ico':'image/x-icon'};
         const bytes = await readFile(path).catch(() => { throw bad(404,'Run pnpm build to prepare the buyer interface'); });

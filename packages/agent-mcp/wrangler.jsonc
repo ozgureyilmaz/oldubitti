@@ -1,0 +1,13 @@
+{
+  "name": "oldubitti-mcp",
+  "main": "./worker.mjs",
+  "compatibility_date": "2026-12-03",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "ratelimits": [{
+    "name": "MCP_LIMIT",
+    "namespace_id": "40209",
+    "simple": {"limit": 60, "period": 60}
+  }]
+}

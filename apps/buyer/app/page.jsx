@@ -622,7 +622,7 @@ export default function Home() {
   return (
     <main className="shell">
       <nav className="index-nav" aria-label="Page sections">
-        {[["01", "Project", "proje"], ["02", "Demo", "demo"], ["03", "Source", "kaynak"]].map(([n, label, id]) =>
+        {[["01", "Project", "proje"], ["02", "Demo", "demo"], ["03", "Connect", "kaynak"]].map(([n, label, id]) =>
           <a key={id} href={`#${id}`} aria-current={section === id ? "location" : undefined}>
             <span>{n}</span>{label}
           </a>
@@ -630,11 +630,12 @@ export default function Home() {
       </nav>
       <header id="proje" className="intro">
         <h1>oldubitti<span>.</span></h1>
-        <p className="lede">Purchasing infrastructure for personal agents.</p>
-        <p className="intro-copy">Your agent compares sellers and picks the fastest offer within your budget. If a seller’s reply gets lost, it checks the same order before trying another seller. Each task can pay out once.</p>
+        <p className="lede">Compare sellers and buy within your budget.</p>
+        <p className="intro-copy">Set a budget and delivery deadline. Your agent compares eligible sellers, places one order, and recovers the receipt if a reply gets lost.</p>
+        <div className="intro-actions"><a className="connect-action" href="/connect">Connect your agent <span aria-hidden="true">→</span></a><a href="#demo">Try the demo</a></div>
       </header>
       <section id="demo" className="demo" aria-labelledby="demo-title">
-        <div className="chapter"><span>02</span><h2 id="demo-title">Demo</h2></div>
+        <div className="chapter"><span>02</span><h2 id="demo-title">Try a purchase request</h2></div>
         <div className="demo-body">
           <p className="example-title">{request.description === ESIM_PRESET.description ? "Mobile data for Germany" : request.description || "Purchase request"}</p>
           <p className="example-terms">{constraintSummary(request.constraints)}{request.maxDeliverySeconds && ` · Delivery within ${request.maxDeliverySeconds} s`} · Budget: {cap} test USDC</p>
@@ -971,16 +972,17 @@ export default function Home() {
         </div>
       </section>
       <section id="kaynak" aria-labelledby="source-title" className="sources">
-        <div className="chapter"><span>03</span><h2 id="source-title">Source</h2></div>
+        <div className="chapter"><span>03</span><h2 id="source-title">Use Oldubitti in your agent</h2></div>
         <div className="source-content">
-          <p>{HOSTED ? "The vault runs on Avalanche Fuji." : "This demo runs on a local Anvil chain."}
-            {HOSTED && session?.chain?.status === "reachable" && ` Available balance: ${money(session.chain.free)} test USDC.`}</p>
-          <div className="source-links">
-            <a href="https://testnet.snowtrace.io/address/0x683E7e563e516F28dAD42d4929C89e11E32f4a75" target="_blank" rel="noreferrer">Fuji vault ↗</a>
-            <a href="https://github.com/ozgureyilmaz/oldubitti" target="_blank" rel="noreferrer">GitHub ↗</a>
-          </div>
+          <p>Connect over MCP to compare offers from your own chat. Invited sessions can also place and recover test purchases.</p>
+          <div className="source-links"><a href="/connect">Setup and example prompt →</a><a href="https://github.com/ozgureyilmaz/oldubitti/tree/master/packages/agent-mcp" target="_blank" rel="noreferrer">Connector source ↗</a></div>
         </div>
       </section>
+      <footer className="product-footer">
+        <span>{HOSTED ? "Avalanche Fuji · Testnet" : "Local Anvil rehearsal"}</span>
+        {HOSTED && <a href="https://testnet.snowtrace.io/address/0x683E7e563e516F28dAD42d4929C89e11E32f4a75" target="_blank" rel="noreferrer">{session?.chain?.status === "reachable" ? `Vault · ${money(session.chain.free)} test USDC available ↗` : "View the vault ↗"}</a>}
+        <a href="https://github.com/ozgureyilmaz/oldubitti">GitHub ↗</a>
+      </footer>
     </main>
   );
 }

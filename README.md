@@ -2,6 +2,8 @@
 
 Oldubitti coordinates a bounded purchase of a product or service across independent sellers. Each intent binds a category, description, mandatory constraints and optional delivery limit. Two simulated eSIM merchants provide the stage example. When a seller goes silent, knowing whether it accepted the order matters more than finding the next offer.
 
+Connect your personal agent through the public MCP endpoint to compare offers and inspect the Fuji vault. Invited buyers can use the local connector for a capped test checkout. [Connect an agent](https://oldubitti.solodot.io/connect) · [MCP server, setup and examples](packages/agent-mcp/README.md)
+
 ## 1. At a glance
 
 | | |
