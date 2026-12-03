@@ -25,12 +25,6 @@ const ESIM_PRESET = {
   description: "eSIM mobile data",
   constraints: { country: "DE", dataGB: 5, days: 7 },
 };
-const EMPTY_REQUEST = {
-  category: "",
-  description: "",
-  constraints: "{}",
-  maxDeliverySeconds: "",
-};
 const STORAGE = "oldubitti.intent.v1";
 const HOSTED = process.env.NEXT_PUBLIC_OLDUBITTI_HOSTED === "1";
 const SCENARIOS = [
@@ -158,10 +152,20 @@ export default function Home() {
   const [cap, setCap] = useState(10),
     [scenario, setScenario] = useState("normal"),
     [quotes, setQuotes] = useState([]);
-  const [request, setRequest] = useState(EMPTY_REQUEST);
+  const [request, setRequest] = useState(() => formFromRequirements(ESIM_PRESET));
   const [busy, setBusy] = useState(""),
     [error, setError] = useState(""),
     [visibleMs, setVisibleMs] = useState(null);
+  const [section, setSection] = useState("proje");
+  useEffect(() => {
+    const sync = () => {
+      const name = location.hash.slice(1);
+      setSection(["proje", "demo", "kaynak"].includes(name) ? name : "proje");
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
   const [showInvite, setShowInvite] = useState(false);
   const [invite, setInvite] = useState("");
 
@@ -609,19 +613,25 @@ export default function Home() {
   }
   return (
     <main className="shell">
-      <header className="topbar">
-        <a className="brand" href="/">
-          oldubitti<span>.</span>
-        </a>
-        <span className="network">{HOSTED ? "Avalanche Fuji · Test ağı" : "Yerel Anvil · Fuji provası"}</span>
+      <nav className="index-nav" aria-label="Sayfa bölümleri">
+        {[["01", "Proje", "proje"], ["02", "Demo", "demo"], ["03", "Kaynak", "kaynak"]].map(([n, label, id]) =>
+          <a key={id} href={`#${id}`} aria-current={section === id ? "location" : undefined}>
+            <span>{n}</span>{label}
+          </a>
+        )}
+      </nav>
+      <header id="proje" className="intro">
+        <h1>oldubitti<span>.</span></h1>
+        <p className="lede">Kişisel ajanlar için satın alma altyapısı.</p>
+        <p className="intro-copy">Ajan birden fazla satıcıdan teklif alır ve bütçene uyan en hızlı seçeneği bulur. Satıcının yanıtı kaybolursa aynı siparişi sorgular. Her görev için tek ödeme yapılır.</p>
       </header>
-      <section className="request" aria-labelledby="request-title">
-        <h1 id="request-title">Satın alma isteği</h1>
-        <p className="description">
-          İhtiyacını ve sınırlarını belirle. Uygun teklifler arasından en
-          hızlısı seçilir.
-        </p>
-        <div className="brief">
+      <section id="demo" className="demo" aria-labelledby="demo-title">
+        <div className="chapter"><span>02</span><h2 id="demo-title">Demo</h2></div>
+        <div className="demo-body">
+          <p className="example-title">{request.description === ESIM_PRESET.description ? "Almanya için mobil internet" : request.description || "Satın alma isteği"}</p>
+          <p className="example-terms">{constraintSummary(request.constraints)}{request.maxDeliverySeconds && ` · En geç ${request.maxDeliverySeconds} sn`} · En fazla {cap} test USDC</p>
+          <details className="brief">
+            <summary>İsteği düzenle</summary>
           <div className="field-title">
             <label htmlFor="description">Ürün veya hizmet</label>
             <button
@@ -704,8 +714,11 @@ export default function Home() {
               5 GB eSIM sunar.
             </p>
           </details>
-        </div>
+        </details>
         <div className="action-area">
+          <button className="quote-action" disabled={!!busy || active} onClick={() => quote().catch(() => {})}>
+            {busy === "quotes" ? "Teklifler alınıyor…" : records.length ? "Teklifleri yenile" : "Teklifleri karşılaştır"} <span aria-hidden="true">→</span>
+          </button>
           {HOSTED && showInvite && !session?.canPurchase && (
             <form className="invite" onSubmit={activate}>
               <label htmlFor="invite">Prova davet kodu</label>
@@ -716,7 +729,7 @@ export default function Home() {
           {HOSTED && (!session?.canPurchase || (!session.ready && !intent?.taskId)) ? (
             <p className="action-note">{session?.canPurchase
               ? "Bu prova oturumu kasa fonlama ve harcama onayı bekliyor."
-              : "Teklifler örnek eSIM mağazalarından gelir. Canlı harcama yetkili prova oturumlarında açılır."}</p>
+              : "Mağazalar test eSIM’i sunar. Satın alma, davetli oturumlarda açılır."}</p>
           ) : !HOSTED && !session?.ready ? (
             <button
               className="primary"
@@ -750,12 +763,6 @@ export default function Home() {
               HOSTED ? "Avalanche Fuji test USDC kullanılır." : "Kasa, yerel prova için test fonlarıyla hazırlanır."
             )}
           </p>}
-          {HOSTED && session?.chain && (
-            <p className="action-note">
-              {session.chain.status === "reachable" ? `Fuji kasası · ${money(session.chain.free)} test USDC kullanılabilir` : "Fuji kasa durumu geçici olarak okunamadı"}{" · "}
-              <a href={`https://testnet.snowtrace.io/address/${session.chain.vaultAddress}`} target="_blank" rel="noreferrer">Kasayı explorer’da gör</a>
-            </p>
-          )}
           {error && (
             <p role="alert" className="error">
               {error}
@@ -790,22 +797,9 @@ export default function Home() {
             <p>Satıcı yanıtı belirsizse ikinci sipariş açılmaz.</p>
           </div>
         </details>}
-      </section>
-      <section className="offers" aria-labelledby="offers-title">
-        <div className="section-header">
-          <div>
-            <h2 id="offers-title">Satıcı teklifleri</h2>
-            <p>Uygun teklifler hızlarına göre sıralanır.</p>
-          </div>
-          <button
-            className="text-button"
-            disabled={!!busy || active}
-            onClick={() => quote().catch(() => {})}
-          >
-            {busy === "quotes" ? "Alınıyor…" : "Teklifleri getir"}
-          </button>
-        </div>
-        {["A", "B"].map((id) => {
+        <div className="offers" aria-label="Satıcı teklifleri">
+
+        {records.length > 0 && ["A", "B"].map((id) => {
           const record = records.find((r) => r.sellerId === id);
           const q = record?.quote;
           const priced =
@@ -849,8 +843,8 @@ export default function Home() {
             serbest bırakılabilir.
           </p>
         )}
-      </section>
-      <section className="result" aria-labelledby="result-title">
+        </div>
+        {order && <section className="result" aria-labelledby="result-title">
         <div className="section-header">
           <div>
             <h2 id="result-title">Teslimat ve makbuz</h2>
@@ -968,10 +962,20 @@ export default function Home() {
             Görev kimliği <code>{order.taskId}</code>
           </p>
         )}
+        </section>}
+        </div>
       </section>
-      <footer>
-        {HOSTED ? "Fuji test USDC" : "Yerel test fonları"} · Demo mağazalarının teslimatları simülasyondur
-      </footer>
+      <section id="kaynak" aria-labelledby="source-title" className="sources">
+        <div className="chapter"><span>03</span><h2 id="source-title">Kaynak</h2></div>
+        <div className="source-content">
+          <p>{HOSTED ? "Kasa Avalanche Fuji üzerinde çalışıyor." : "Bu prova yerel Anvil zincirinde çalışıyor."}
+            {HOSTED && session?.chain?.status === "reachable" && ` Serbest bakiye: ${money(session.chain.free)} test USDC.`}</p>
+          <div className="source-links">
+            <a href="https://testnet.snowtrace.io/address/0x683E7e563e516F28dAD42d4929C89e11E32f4a75" target="_blank" rel="noreferrer">Fuji kasası ↗</a>
+            <a href="https://github.com/ozgureyilmaz/oldubitti" target="_blank" rel="noreferrer">GitHub ↗</a>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
