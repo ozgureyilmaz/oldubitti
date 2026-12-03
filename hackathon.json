@@ -24,7 +24,16 @@
   "network": "fuji",
   "l1Bonus": false,
   "l1": null,
-  "deployments": [],
+  "deployments": [
+    {
+      "name": "OldubittiVault",
+      "role": "Buyer-owned spending vault for capped tasks using native Fuji test USDC",
+      "chainId": 43113,
+      "address": "0x683E7e563e516F28dAD42d4929C89e11E32f4a75",
+      "deployTx": "0x3534a882a43a739d414d91dc5f3f4499b8c6fd75aa70f11aa37630b96d5a97ad",
+      "verified": true
+    }
+  ],
   "demoTransactions": [],
   "mocked": [
     "Local rehearsal uses an Anvil node and a mock six-decimal ERC-20.",

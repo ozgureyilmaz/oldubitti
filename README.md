@@ -13,7 +13,7 @@ Oldubitti coordinates a bounded purchase of a product or service across independ
 | **Live demo** | Local rehearsal available. Public deployment pending. |
 | **Demo video** | Pending recording |
 | **Pitch deck** | N/A |
-| **Network** | Avalanche Fuji target (43113). Integration tests use a private Anvil node with the same chain ID. |
+| **Network** | OldubittiVault deployed on Avalanche Fuji (43113). Integration tests use a private Anvil node with the same chain ID. |
 | **L1 bonus claimed** | No |
 | **Tech stack** | Solidity, Foundry, OpenZeppelin, viem, Node.js, SQLite, Next.js and React |
 | **Team** | Özgür Eryılmaz |
@@ -23,7 +23,7 @@ Oldubitti coordinates a bounded purchase of a product or service across independ
 
 | Partner | Product | Feature | Role |
 |---|---|---|---|
-| Avalanche | Fuji C-Chain RPC | The preparation tool checks network identity, the canonical Fuji USDC contract and gas/token balances. Deployment requires a funded test wallet. | Onchain settlement target; live read-only checks verified |
+| Avalanche | Fuji C-Chain RPC | The preparation tool checks network identity, the canonical Fuji USDC contract and gas/token balances. The deployment receipt and vault configuration are verified on Fuji. | Onchain settlement target |
 
 The vault checks chain ID 43113 at construction. Seller signatures bind chain ID and verifying contract. The spending model uses standard EVM capabilities. No L1 bonus claimed.
 
@@ -31,11 +31,15 @@ The vault checks chain ID 43113 at construction. Seller signatures bind chain ID
 
 ### 3.1 Contracts
 
-No public deployment recorded. The local runner deploys OldubittiVault and a six-decimal test token on a temporary Anvil node.
+| Chain | Contract | Address | Deployment | Source |
+|---|---|---|---|---|
+| Avalanche Fuji (43113) | OldubittiVault | [`0x683E7e563e516F28dAD42d4929C89e11E32f4a75`](https://testnet.snowtrace.io/address/0x683E7e563e516F28dAD42d4929C89e11E32f4a75) | [Successful receipt, block 62,035,152](https://testnet.snowtrace.io/tx/0x3534a882a43a739d414d91dc5f3f4499b8c6fd75aa70f11aa37630b96d5a97ad) | [Sourcify exact match](https://repo.sourcify.dev/43113/0x683E7e563e516F28dAD42d4929C89e11E32f4a75) |
+
+The deployed vault's token is native Fuji test USDC (`0x5425890298aed601595a70AB815c96711a31Bc65`). The owner signed the creation transaction and designated the same account as the platform recipient. The transaction carried zero AVAX and used 1,697,498 gas. After deployment the available balance and grant ID both read zero.
 
 ### 3.2 Transactions the demo shows
 
-Public Fuji receipts are pending. Every local drill checks EVM logs and token balances. The local hashes belong only to that drill.
+The public receipt above covers contract creation. A Fuji purchase and its settlement receipt are pending. Every local drill checks EVM logs and token balances. The local hashes belong only to that drill.
 
 ### 3.3 Own Avalanche L1
 
@@ -179,7 +183,7 @@ scripts/              Read-only Fuji checks and unsigned transaction preparation
 | Seller fallback, ambiguous acceptance and delivery recovery | Working locally | HTTP suite checks all three outcomes against balances |
 | eSIM offers, ETA, inventory and codes | Mock | Independent simulated merchants. Codes do not activate service. |
 | Buyer site tools | Local rehearsal | Current generic schema exercised through Chrome’s native WebMCP registry on local Anvil, including lost acceptance, duplicate invocation and a read-only order lookup. An earlier eSIM-specific version also ran in the ChatGPT in-app browser. The current Dot-to-Fuji flow awaits rehearsal. |
-| Fuji | Read-only preflight | USDC registry, chain ID and token decimals checked. Deployment, transfer, grant, purchase and explorer verification pending. |
+| Fuji | Vault deployed and verified | Successful creation receipt and exact source match. Funding, grant and purchase receipts pending. |
 | x402 funding | Planned | Local fixture mints test tokens; unsigned Fuji funding uses a direct transfer. |
 | Hosting and agent rehearsal | Pending | No stable public URLs or verified Dot/Grokbot-to-Fuji purchase yet. |
 
