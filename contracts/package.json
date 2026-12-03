@@ -1,0 +1,13 @@
+{
+  "name": "oldubitti-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Oldubitti Fuji spending vault",
+  "license": "MIT",
+  "scripts": {
+    "test": "forge test"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "5.6.1"
+  }
+}
