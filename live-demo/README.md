@@ -35,6 +35,6 @@ The ChatGPT in-app browser discovered all three site tools. A manual browser pur
 
 ## Hosted Fuji rehearsal · 4 December 2026
 
-The order in the authorized Grok Bot session reached delivered status for a Germany 5 GB, seven-day mock eSIM. The application recorded 11.543 s from task creation (09:29:33.115 Istanbul) to test-code delivery (09:29:44.658). Prompt submission and code display in Grok Bot were not timed together in this run.
+Grok Bot used its own authorized browser session to purchase one Germany 5 GB, seven-day mock eSIM. Checkout proceeded without an additional user approval after the invitation was activated. The application recorded 11.543 s from task creation (09:29:33.115 Istanbul) to recorded test-code delivery (09:29:44.658). The Grok Bot conversation shows the session-ready message at 09:28:56 and its report of delivery at 09:30:04, approximately 68 s apart. The first browser appearance of the code was not independently timestamped.
 
 Task `0xabe63ce0f5d31002f73c97859491b15bd472c2633c113214fef115daf4b32a5b` reserved 10 test USDC and settled once. Hızlı Hat received 9.00 test USDC, the platform received 0.50, and the vault retained 10.50 available with zero reserved. The test code stays private. [Reservation](https://testnet.snowtrace.io/tx/0x594d0928de02f2d71b152ca41ed92aae5096c933d803a972943ca9f0ac73a3c5) · [Settlement](https://testnet.snowtrace.io/tx/0xbb0c58b05b9c77b0a028ffd8d142dde66a5778ffc4b2ca214b389f1ecfe90fb1)

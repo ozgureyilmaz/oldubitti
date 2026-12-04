@@ -92,7 +92,7 @@ On the public buyer page, choose the Germany eSIM example or enter a product or 
 | 10 / missing delivery reply | Resume the paid task to obtain its original code. |
 | 8 / no eligible offer | No settlement. Background reconciliation releases the reserved funds at expiry. |
 
-The browser measures checkout start to displayed code. The integration suite separately times the local HTTP purchase through delivery. Seller ETA is simulated. The live speed comparison measures instruction to code, recording user approval, quote collection and Fuji payment confirmation as separate steps. The hosted rehearsal took 11.543 s from task creation to recorded delivery. Full prompt-to-screen timing and a comparable manual checkout are pending. [Demo measurements](live-demo/README.md#after-each-rehearsal)
+The browser measures checkout start to displayed code. The integration suite separately times the local HTTP purchase through delivery. Seller ETA is simulated. The live speed comparison measures instruction to code, recording user approval, quote collection and Fuji payment confirmation as separate steps. The hosted rehearsal took 11.543 s from task creation to recorded delivery. The interval from the session-ready message in Grok Bot to its delivery report was approximately 68 s. The first browser appearance of the code and a comparable manual checkout remain unmeasured. [Demo measurements](live-demo/README.md#after-each-rehearsal)
 
 ## 8. Architecture
 
@@ -207,7 +207,7 @@ scripts/              Read-only Fuji checks and unsigned transaction preparation
 | Buyer site tools | Local rehearsal | Current generic schema exercised through Chrome’s native WebMCP registry on local Anvil, including lost acceptance, duplicate invocation and a read-only order lookup. An earlier eSIM-specific version also ran in the ChatGPT in-app browser. The current Dot-to-Fuji flow awaits rehearsal. |
 | Fuji | Vault deployed and verified | Successful creation, agent gas and spending grant receipts. The vault source is verified. Funding, reservation and settlement are linked in section 3.2. |
 | x402 funding | Verified on Fuji | The authorized endpoint advertises exact Fuji USDC and the deployed vault. Owner-signed funding settled in block 62,067,971. |
-| Hosting and agent rehearsal | Public HTTPS | Three signed-out entry points. The authorized Grok Bot session returned the delivered order. Prompt-to-screen timing and Dot rehearsal are pending. |
+| Hosting and agent rehearsal | Public HTTPS | Three signed-out entry points. Grok Bot completed the purchase in its own authorized browser session. Dot rehearsal and first-display timing are pending. |
 
 The hosted rehearsal uses one funded vault, a time-limited grant and one purchase per invite. Public visitors have read-only access to chain status and mock offers. The local runner resets its disposable drill on exit. An actual payment with prolonged delivery failure requires support and an explicit refund policy.
 
