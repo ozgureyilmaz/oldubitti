@@ -26,7 +26,7 @@ a:hover,summary:hover,.text-button:hover,.preset:hover { color: var(--accent); }
 .index-nav a span,.chapter>span { font-size: 12px; color: var(--sub); }
 .index-nav a[aria-current] { border-color: var(--accent); }
 .intro { padding: clamp(40px,7vh,70px) 0 36px; }
-h1 { font-size: clamp(48px,6vw,74px); line-height: .98; letter-spacing: -.065em; }
+h1 { font-size: clamp(40px,5vw,62px); line-height: 1; letter-spacing: -.06em; }
 h1 span { color: var(--accent); }
 .lede { margin-top: 15px; font-size: clamp(22px,3vw,31px); letter-spacing: -.035em; line-height: 1.17; }
 .intro-copy { margin-top: 16px; max-width: 57ch; font-size: 16px; color: var(--sub); }
@@ -100,7 +100,8 @@ code { overflow-wrap: anywhere; }
 .connect-action { display:inline-flex; align-items:center; gap:16px; padding:8px 14px; background:var(--ink,#171717); color:white; text-decoration:none; }
 .connect-action:hover { color:white; background:#383838; }
 .product-footer,.guide-footer { border-top:1px solid var(--line); padding:16px 0; color:var(--sub); font-size:13px; }
-.guide-intro h1 { font-size:clamp(38px,6vw,62px); }
+.guide-intro h1 { font-size:clamp(32px,5vw,52px); }
+.home-example { margin-top: 8px; }
 .guide-step { border-top:1px solid var(--line); padding:22px 0; }
 .guide-step p { max-width:64ch; font-size:15px; }
 .guide-step .source-links { flex-wrap:wrap; }

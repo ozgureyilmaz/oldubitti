@@ -625,11 +625,13 @@ export default function Home() {
       <ProductNav active={section} />
       <header id="home" className="intro">
         <h1 id="proje">oldubitti<span>.</span></h1>
-        <p className="lede">time-sensitive purchases for personal agents.</p>
-        <p className="intro-copy">set a budget and a deadline. your agent compares offers, pays the seller in USDC on Avalanche and retrieves your order.</p>
+        <p className="lede">give your agent a budget and a deadline.</p>
+        <p className="intro-copy">oldubitti compares sellers by delivery time. your agent picks the fastest offer within budget and pays in USDC on Avalanche.</p>
+        <p className="intro-copy home-example">imagine booking a room with late check-in after a missed flight. in the live pilot, try buying a simulated eSIM before you board.</p>
         <div className="intro-actions">
           <a className="connect-action" href="#demo">try the demo <span aria-hidden="true">↓</span></a>
           <a href="/connect">connect your agent</a>
+          <a href="/sell">sell with oldubitti</a>
         </div>
       </header>
       <section id="demo" className="demo" aria-labelledby="demo-title">
