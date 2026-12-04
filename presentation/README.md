@@ -1,5 +1,7 @@
 # Oldubitti presentation
 
+[Fuji rehearsal evidence for slides 4, 5 and 7](fuji-rehearsal-evidence.md)
+
 Working outline for Özgür Eryılmaz's hackathon pitch. The first four slides establish the founder, vision, evidence and product. The later slides can change as the build and traveler pilot produce evidence.
 
 | Slide | What the audience should take away | Material to prepare |
