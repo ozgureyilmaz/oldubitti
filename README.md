@@ -19,7 +19,7 @@ Give Grok Bot, Muse or Dots a read-only quote request from the [personal agent s
 | **L1 bonus claimed** | No |
 | **Tech stack** | Solidity, Foundry, OpenZeppelin, viem, Cloudflare Workers and Durable Objects, Node.js, SQLite, Next.js and React |
 | **Team** | Özgür Eryılmaz |
-| **Status** | Public Fuji status and mock offers live. End-to-end purchase and delivery verified locally. |
+| **Status** | Public mock offers are live. One hosted eSIM order settled on Fuji and reached test-code delivery. |
 
 ## 2. Event partner technologies
 
@@ -48,8 +48,10 @@ The deployed vault's token is native Fuji test USDC (`0x5425890298aed601595a70AB
 | Agent gas | [Block 62,042,121](https://testnet.snowtrace.io/tx/0xda9ec03ccf2d61063308bfd394e226d4ff189942a7e51430c49b7cd2600f8af3) | The owner's transfer increased the hosted agent's balance by 0.02 test AVAX. |
 | Spending grant | [Block 62,042,125](https://testnet.snowtrace.io/tx/0xc8414a13d28cec554792eb18bbe7864ff01868c9c6a43920af0864a84f0dd929) | Grant 1 authorizes the hosted agent and both seller payouts with 10 test USDC per task and 20 total. |
 | x402 funding | [Block 62,067,971](https://testnet.snowtrace.io/tx/0xa2c5182bb8d2344ed9b666e521343fc98d2046a946808c10a9fc62a988d5daf4) | Owner authorization consumed. The vault received 20 test USDC. |
+| Task reservation | [Block 62,068,413](https://testnet.snowtrace.io/tx/0x594d0928de02f2d71b152ca41ed92aae5096c933d803a972943ca9f0ac73a3c5) | The agent reserved 10 test USDC on grant 1 for task `0xabe63ce0f5d31002f73c97859491b15bd472c2633c113214fef115daf4b32a5b`. |
+| Seller settlement | [Block 62,068,416](https://testnet.snowtrace.io/tx/0xbb0c58b05b9c77b0a028ffd8d142dde66a5778ffc4b2ca214b389f1ecfe90fb1) | The same task paid 9.00 test USDC to Hızlı Hat and 0.50 to Oldubitti, releasing the unused 0.50. The vault retained 10.50 available with zero reserved. |
 
-The Fuji purchase receipt is pending. The separate local drills check EVM logs and token balances on Anvil.
+The hosted order in the authorized Grok Bot session reached delivered status. [Rehearsal measurements](live-demo/README.md#hosted-fuji-rehearsal--4-december-2026)
 
 ### 3.3 Own Avalanche L1
 
@@ -90,7 +92,7 @@ On the public buyer page, choose the Germany eSIM example or enter a product or 
 | 10 / missing delivery reply | Resume the paid task to obtain its original code. |
 | 8 / no eligible offer | No settlement. Background reconciliation releases the reserved funds at expiry. |
 
-The browser measures checkout start to displayed code. The integration suite separately times the local HTTP purchase through delivery. Seller ETA is simulated. The live speed comparison measures instruction to code, recording user approval, quote collection and Fuji payment confirmation as separate steps. A comparable manual checkout and the live agent timing are pending. [Demo measurements](live-demo/README.md#after-each-rehearsal)
+The browser measures checkout start to displayed code. The integration suite separately times the local HTTP purchase through delivery. Seller ETA is simulated. The live speed comparison measures instruction to code, recording user approval, quote collection and Fuji payment confirmation as separate steps. The hosted rehearsal took 11.543 s from task creation to recorded delivery. Full prompt-to-screen timing and a comparable manual checkout are pending. [Demo measurements](live-demo/README.md#after-each-rehearsal)
 
 ## 8. Architecture
 
@@ -199,13 +201,13 @@ scripts/              Read-only Fuji checks and unsigned transaction preparation
 
 | Feature | Status | Evidence or limitation |
 |---|---|---|
-| Reservation, single settlement, split and release | Working locally | Real contract execution on Anvil using a mock ERC-20 |
+| Reservation, single settlement, split and release | Verified on Fuji | The hosted rehearsal settled once using native Fuji test USDC. Anvil tests cover additional cases. |
 | Seller fallback, ambiguous acceptance and delivery recovery | Working locally | HTTP suite checks all three outcomes against balances |
 | eSIM offers, ETA, inventory and codes | Mock | Independent simulated merchants. Codes do not activate service. |
 | Buyer site tools | Local rehearsal | Current generic schema exercised through Chrome’s native WebMCP registry on local Anvil, including lost acceptance, duplicate invocation and a read-only order lookup. An earlier eSIM-specific version also ran in the ChatGPT in-app browser. The current Dot-to-Fuji flow awaits rehearsal. |
-| Fuji | Vault deployed and verified | Successful creation, agent gas and spending grant receipts. The vault source is verified. Funding confirmed. Purchase receipt pending. |
+| Fuji | Vault deployed and verified | Successful creation, agent gas and spending grant receipts. The vault source is verified. Funding, reservation and settlement are linked in section 3.2. |
 | x402 funding | Verified on Fuji | The authorized endpoint advertises exact Fuji USDC and the deployed vault. Owner-signed funding settled in block 62,067,971. |
-| Hosting and agent rehearsal | Public HTTPS | Three signed-out entry points. Grok Bot verified live read-only quotes. Dot access and agent purchase evidence pending. |
+| Hosting and agent rehearsal | Public HTTPS | Three signed-out entry points. The authorized Grok Bot session returned the delivered order. Prompt-to-screen timing and Dot rehearsal are pending. |
 
 The hosted rehearsal uses one funded vault, a time-limited grant and one purchase per invite. Public visitors have read-only access to chain status and mock offers. The local runner resets its disposable drill on exit. An actual payment with prolonged delivery failure requires support and an explicit refund policy.
 

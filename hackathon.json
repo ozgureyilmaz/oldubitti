@@ -49,6 +49,16 @@
       "what": "x402 exact funding increased the buyer vault balance from 0 to 20 Fuji test USDC",
       "chainId": 43113,
       "txHash": "0xa2c5182bb8d2344ed9b666e521343fc98d2046a946808c10a9fc62a988d5daf4"
+    },
+    {
+      "what": "Reserved 10 Fuji test USDC for the eSIM rehearsal task",
+      "chainId": 43113,
+      "txHash": "0x594d0928de02f2d71b152ca41ed92aae5096c933d803a972943ca9f0ac73a3c5"
+    },
+    {
+      "what": "Settled the same task once with 9 test USDC to Hızlı Hat and 0.50 to the platform",
+      "chainId": 43113,
+      "txHash": "0xbb0c58b05b9c77b0a028ffd8d142dde66a5778ffc4b2ca214b389f1ecfe90fb1"
     }
   ],
   "mocked": [

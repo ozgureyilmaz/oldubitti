@@ -32,3 +32,9 @@ Run `pnpm demo` after the build in the root README. The runner starts a private 
 These are repeated automated local HTTP trials. Timing starts at the purchase POST and includes delivery retries. The 3 s and 8 s estimates are simulated ranking inputs. In each of five unresolved-status trials, A retained the only attempt and neither seller received a payment. A separate short-deadline integration test checked automatic release of the unpaid reservation and the merchant hold.
 
 The ChatGPT in-app browser discovered all three site tools. A manual browser purchase returned A's test code and showed 10.50 free after 0.06 s on the page timer. Reloading preserved the code and balance. A second prepared purchase through `fulfill_purchase` with a 9 USDC ceiling returned B's code in 89 ms from invocation to tool result. `get_order` retrieved the same receipt and code. Setup preceded both timers. This run used the app's local browser tool connection. The presenter's natural-language Dot interaction, its confirmation time, a public Fuji receipt, and Grokbot are still unverified.
+
+## Hosted Fuji rehearsal · 4 December 2026
+
+The order in the authorized Grok Bot session reached delivered status for a Germany 5 GB, seven-day mock eSIM. The application recorded 11.543 s from task creation (09:29:33.115 Istanbul) to test-code delivery (09:29:44.658). Prompt submission and code display in Grok Bot were not timed together in this run.
+
+Task `0xabe63ce0f5d31002f73c97859491b15bd472c2633c113214fef115daf4b32a5b` reserved 10 test USDC and settled once. Hızlı Hat received 9.00 test USDC, the platform received 0.50, and the vault retained 10.50 available with zero reserved. The test code stays private. [Reservation](https://testnet.snowtrace.io/tx/0x594d0928de02f2d71b152ca41ed92aae5096c933d803a972943ca9f0ac73a3c5) · [Settlement](https://testnet.snowtrace.io/tx/0xbb0c58b05b9c77b0a028ffd8d142dde66a5778ffc4b2ca214b389f1ecfe90fb1)
