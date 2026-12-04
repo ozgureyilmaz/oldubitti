@@ -154,6 +154,42 @@ function readRequest(form) {
   }
 }
 
+function comparisonPrompt(request, cap) {
+  try {
+    const { category, description, constraints, maxDeliverySeconds } = readRequest(request);
+    if (!/^\d+(?:\.\d{1,6})?$/.test(String(cap)) || Number(cap) <= 0 || Number(cap) > 10) return "";
+    const isExample = category === ESIM_PRESET.category && description === ESIM_PRESET.description
+      && constraints.country === "DE" && constraints.days === 7 && constraints.dataGB === 5
+      && Object.keys(constraints).length === 3;
+    const item = isExample ? "5 GB eSIMs for seven days in Germany"
+      : `${description} (category: ${category}, requirements: ${JSON.stringify(constraints)})`;
+    const deadline = maxDeliverySeconds ? ` Delivery must be within ${maxDeliverySeconds} seconds.` : "";
+    return `Compare offers for ${item} on Oldubitti. My budget is ${cap} test USDC including fees.${deadline} Which seller can deliver fastest?`;
+  } catch {
+    return "";
+  }
+}
+
+function AgentPrompt({ text }) {
+  const [feedback, setFeedback] = useState("");
+  async function copyPrompt() {
+    try {
+      await navigator.clipboard.writeText(`${text} Use https://oldubitti.solodot.io/#demo to compare only.`);
+      setFeedback("copied");
+    } catch {
+      setFeedback("select the request to copy it");
+    }
+  }
+  return (
+    <div className="agent-prompt">
+      <h3>ask your agent</h3>
+      <blockquote>{text || "Edit the request to enter valid requirements and a budget up to 10 test USDC."}</blockquote>
+      <button type="button" className="text-button" disabled={!text} onClick={copyPrompt}>copy prompt</button>
+      <span className="copy-note" role="status">{feedback}</span>
+    </div>
+  );
+}
+
 export default function Home() {
   const [session, setSession] = useState(null),
     [intent, setIntent] = useState(null),
@@ -299,9 +335,11 @@ export default function Home() {
         throw e;
       }
       setBusy("quotes");
+      setQuotes([]);
       setError("");
       try {
         const data = await api("/api/quotes", { requirements: normalized });
+        if (requirements && !loadIntent()) setRequest(formFromRequirements(normalized));
         setQuotes(data.quotes || []);
         return data;
       } catch (e) {
@@ -542,6 +580,15 @@ export default function Home() {
   const records = order?.quotes?.length
     ? order.quotes
     : quotes.map((quote) => ({ sellerId: quote.sellerId, quote }));
+  const prompt = comparisonPrompt(request, cap);
+  const eligiblePreviews = order || !prompt ? [] : quotes.filter(q =>
+    q.available !== false && !q.unavailable && Number.isFinite(q.etaSeconds)
+    && Number.isFinite(q.sellerNet) && Number.isFinite(q.platformFee)
+    && q.sellerNet + q.platformFee <= Math.round(Number(cap) * 1_000_000)
+    && (!request.maxDeliverySeconds || q.etaSeconds <= Number(request.maxDeliverySeconds))
+  ).sort((a,b) => a.etaSeconds - b.etaSeconds
+    || (a.sellerNet + a.platformFee) - (b.sellerNet + b.platformFee)
+    || a.sellerId.localeCompare(b.sellerId));
   const receipt = order?.receipt;
   const orderTotal =
     receipt &&
@@ -593,8 +640,12 @@ export default function Home() {
       return "Could not verify this offer.";
     if (id === "B" && a?.status === "pending")
       return "Seller A’s response is unclear. No order was placed with B.";
-    if (selected) return "The other eligible offer was faster.";
-    return "Offer received. No purchase yet.";
+    if (selected) return "Another offer was selected.";
+    if (!order && prompt) {
+      if (eligiblePreviews[0]?.sellerId === id) return "Fastest within budget";
+      if (eligiblePreviews.some(q => q.sellerId === id)) return "Within budget";
+    }
+    return "Offer received.";
   }
   function updateField(key, value) {
     setRequest((previous) => ({ ...previous, [key]: value }));
@@ -637,9 +688,37 @@ export default function Home() {
       <section id="demo" className="demo" aria-labelledby="demo-title">
         <div className="chapter"><span>02</span><h2 id="demo-title">try the demo</h2></div>
         <div className="demo-body">
-          <p className="example-title">{request.description === ESIM_PRESET.description ? "mobile data for germany" : request.description || "purchase request"}</p>
-          <p className="example-terms">{constraintSummary(request.constraints)}{request.maxDeliverySeconds && ` · Delivery within ${request.maxDeliverySeconds} s`} · Budget: {cap} test USDC</p>
-          <p className="action-note">compare live offers for a simulated eSIM. invited sessions can check out on Fuji. <a href="https://testnet.snowtrace.io/tx/0xbb0c58b05b9c77b0a028ffd8d142dde66a5778ffc4b2ca214b389f1ecfe90fb1" target="_blank" rel="noreferrer">view a purchase receipt ↗</a></p>
+          <AgentPrompt key={prompt} text={prompt} />
+          <p className="compare-hint">or compare the two demo stores here. previewing offers is free.</p>
+          <button className="quote-action" disabled={!!busy || active || !prompt} onClick={() => quote().catch(() => {})}>
+            {busy === "quotes" ? "getting offers…" : records.length ? "refresh offers" : "compare offers"} <span aria-hidden="true">→</span>
+          </button>
+        <div className="offers" aria-label="Seller offers">
+
+        {records.length > 0 && <table className="offer-comparison">
+          <caption>seller offers</caption>
+          <thead><tr><th scope="col">seller</th><th scope="col">total incl. fees<br />(test USDC)</th><th scope="col">est. delivery</th></tr></thead>
+          <tbody>{["A", "B"].map(id => {
+            const record = records.find(r => r.sellerId === id);
+            const q = record?.quote;
+            const priced = Number.isFinite(q?.sellerNet) && Number.isFinite(q?.platformFee);
+            const url = session?.stores?.find(store => store.id === id)?.url;
+            return <tr key={id}>
+              <th scope="row">
+                {url ? <a href={url} target="_blank" rel="noreferrer">{sellerName(id)}</a> : sellerName(id)}
+                <small>{offerReason(id, record)}</small>
+              </th>
+              <td>{priced ? money(q.sellerNet + q.platformFee) : "—"}</td>
+              <td>{priced && Number.isFinite(q.etaSeconds) ? `${q.etaSeconds} s` : "—"}</td>
+            </tr>;
+          })}</tbody>
+        </table>}
+        {order?.status === "awaiting_expiry" && (
+          <p className="state-note">
+            No eligible offers remain. Reserved funds can be released when the task expires.
+          </p>
+        )}
+        </div>
           <details className="brief">
             <summary>edit request</summary>
           <div className="field-title">
@@ -725,9 +804,6 @@ export default function Home() {
           </details>
         </details>
         <div className="action-area">
-          <button className="quote-action" disabled={!!busy || active} onClick={() => quote().catch(() => {})}>
-            {busy === "quotes" ? "Getting offers…" : records.length ? "Refresh offers" : "Compare offers"} <span aria-hidden="true">→</span>
-          </button>
           {HOSTED && showInvite && !session?.canPurchase && (
             <form className="invite" onSubmit={activate}>
               <label htmlFor="invite">Demo invite code</label>
@@ -738,7 +814,7 @@ export default function Home() {
           {HOSTED && (!session?.canPurchase || (!session.ready && !intent?.taskId)) ? (
             <p className="action-note">{session?.canPurchase
               ? "This demo session is waiting for vault funding and spending approval."
-              : "The stores offer simulated eSIMs. Purchases require a demo invitation."}</p>
+              : "simulated eSIMs · checkout by invitation on Fuji"}</p>
           ) : !HOSTED && !session?.ready ? (
             <button
               className="primary"
@@ -806,52 +882,7 @@ export default function Home() {
             <p>An unknown seller response keeps the original order open.</p>
           </div>
         </details>}
-        <div className="offers" aria-label="Seller offers">
-
-        {records.length > 0 && ["A", "B"].map((id) => {
-          const record = records.find((r) => r.sellerId === id);
-          const q = record?.quote;
-          const priced =
-            Number.isFinite(q?.sellerNet) && Number.isFinite(q?.platformFee);
-          const store = session?.stores?.find((x) => x.id === id);
-          return (
-            <div className="offer" key={id}>
-              <div className="offer-main">
-                <div>
-                  <h3>
-                    {sellerName(id)} <span>· Seller {id}</span>
-                  </h3>
-                  <p>{offerReason(id, record)}</p>
-                </div>
-                <div className="offer-price">
-                  <strong>
-                    {priced
-                      ? `${money(q.sellerNet + q.platformFee)} USDC`
-                      : "—"}
-                  </strong>
-                  <span>
-                    {priced && Number.isFinite(q.etaSeconds)
-                      ? `Est. ${q.etaSeconds} s`
-                      : q?.available === false || q?.unavailable
-                        ? "No offer"
-                        : "—"}
-                  </span>
-                </div>
-              </div>
-              {store?.url && (
-                <a href={store.url} target="_blank" rel="noreferrer">
-                  Visit {sellerName(id)}
-                </a>
-              )}
-            </div>
-          );
-        })}
-        {order?.status === "awaiting_expiry" && (
-          <p className="state-note">
-            No eligible offers remain. Reserved funds can be released when the task expires.
-          </p>
-        )}
-        </div>
+        {!order && <a className="demo-receipt" href="https://testnet.snowtrace.io/tx/0xbb0c58b05b9c77b0a028ffd8d142dde66a5778ffc4b2ca214b389f1ecfe90fb1" target="_blank" rel="noreferrer">example purchase receipt ↗</a>}
         {order && <section className="result" aria-labelledby="result-title">
         <div className="section-header">
           <div>
