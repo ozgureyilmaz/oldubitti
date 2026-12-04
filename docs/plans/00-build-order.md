@@ -32,3 +32,7 @@ If Dot tools are unavailable, use the documented browser path and disclose which
 ## Engineering references
 
 The [x402 Foundation](https://github.com/x402-foundation) maintains the [protocol and SDK repository](https://github.com/x402-foundation/x402). Use the [v2 specification](https://github.com/x402-foundation/x402/blob/870953dbba57a1675744cad627f415bd76b7fde8/specs/x402-specification-v2.md) as the protocol baseline. Sources here document capabilities, providers and market examples. They do not imply a partnership with Oldubitti. The [organizer's handbook](https://hackathon.4visiontalks.com/HACKATHON.md) governs submission.
+
+## Future network option
+
+The [Avalanche L1 deployment plan](07-avalanche-l1.md) covers the bonus criteria, the Fuji baseline and the evidence required before a team-chain submission.
