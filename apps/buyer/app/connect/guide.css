@@ -1,0 +1,23 @@
+.connect-picker h2, .connect-result h2 {
+  font-size: 19px;
+  letter-spacing: -.025em;
+  line-height: 1.25;
+  margin-bottom: 12px;
+}
+.connect-picker .client-switch { margin-bottom: 18px; }
+.connect-copy blockquote, .connect-url {
+  margin: 8px 0 12px;
+  padding-left: 14px;
+  border-left: 2px solid var(--line);
+  max-width: 60ch;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.connect-copy blockquote { font-size: 16px; line-height: 1.45; }
+.connect-url { display: block; font-size: 14px; }
+.connect-copy .quote-action { min-width: 0; }
+.connect-endpoint { margin-bottom: 18px; }
+.connect-instruction { color: var(--sub); }
+.connect-result a { display: inline-block; margin-top: 10px; font-size: 14px; }
+.connect-more { margin: 0; padding: 12px 0 20px; }
+.connect-more .source-links { flex-wrap: wrap; font-size: 14px; }
