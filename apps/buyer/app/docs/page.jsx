@@ -40,8 +40,8 @@ export default function DocsPage() {
       <ul className="reference-links">
         <li><a href="/spending">personal spending setup</a></li>
         <li><a href="/agents/personal-spending.md">personal agent signing guide</a></li>
-        <li><a href={vault}>verified demo vault on Fuji</a></li>
-        <li><a href="https://testnet.snowtrace.io/tx/0xbb0c58b05b9c77b0a028ffd8d142dde66a5778ffc4b2ca214b389f1ecfe90fb1">example settlement receipt</a></li>
+        <li><a href={vault}>verified shared demo vault on Fuji</a></li>
+        <li><a href="https://build.avax.network/explorer/fuji/c-chain/tx/0x0652720f098f832737b11be33f270fd062dea288cf21c46d13af3df93092a0e5">personal vault receipt · ~27 s from instruction to delivery message</a></li>
       </ul>
     </section>
   </main>;

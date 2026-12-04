@@ -892,7 +892,7 @@ export default function Home() {
             <p>An unknown seller response keeps the original order open.</p>
           </div>
         </details>}
-        {!order && <a className="demo-receipt" href="https://testnet.snowtrace.io/tx/0xbb0c58b05b9c77b0a028ffd8d142dde66a5778ffc4b2ca214b389f1ecfe90fb1" target="_blank" rel="noreferrer">example purchase receipt ↗</a>}
+        {!order && <a className="demo-receipt" href="https://build.avax.network/explorer/fuji/c-chain/tx/0x0652720f098f832737b11be33f270fd062dea288cf21c46d13af3df93092a0e5" target="_blank" rel="noreferrer">personal vault receipt · ~27 s from instruction to delivery message ↗</a>}
         {order && <section className="result" aria-labelledby="result-title">
         <div className="section-header">
           <div>
