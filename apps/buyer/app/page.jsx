@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { serviceMessage } from "./service-messages";
+import ProductNav from "./product-nav";
 import { normalizeRequirements } from "@oldubitti/protocol";
 
 const requirementsSchema = {
@@ -164,11 +165,11 @@ export default function Home() {
   const [busy, setBusy] = useState(""),
     [error, setError] = useState(""),
     [visibleMs, setVisibleMs] = useState(null);
-  const [section, setSection] = useState("proje");
+  const [section, setSection] = useState("home");
   useEffect(() => {
     const sync = () => {
       const name = location.hash.slice(1);
-      setSection(["proje", "demo", "kaynak"].includes(name) ? name : "proje");
+      setSection(name === "demo" ? "demo" : name === "kaynak" ? "connect" : "home");
     };
     sync();
     window.addEventListener("hashchange", sync);
@@ -621,26 +622,24 @@ export default function Home() {
   }
   return (
     <main className="shell">
-      <nav className="index-nav" aria-label="Page sections">
-        {[["01", "Project", "proje"], ["02", "Demo", "demo"], ["03", "Connect", "kaynak"]].map(([n, label, id]) =>
-          <a key={id} href={`#${id}`} aria-current={section === id ? "location" : undefined}>
-            <span>{n}</span>{label}
-          </a>
-        )}
-      </nav>
-      <header id="proje" className="intro">
-        <h1>oldubitti<span>.</span></h1>
-        <p className="lede">Buy faster with your personal agent.</p>
-        <p className="intro-copy">Give your agent a budget and a deadline. Oldubitti finds the fastest eligible offer and uses Avalanche to confirm payment quickly.</p>
-        <div className="intro-actions"><a className="connect-action" href="/connect">Connect your personal agent <span aria-hidden="true">→</span></a><a href="#demo">Try the demo</a></div>
+      <ProductNav active={section} />
+      <header id="home" className="intro">
+        <h1 id="proje">oldubitti<span>.</span></h1>
+        <p className="lede">time-sensitive purchases for personal agents.</p>
+        <p className="intro-copy">set a budget and a deadline. your agent compares offers, pays the seller in USDC on Avalanche and retrieves your order.</p>
+        <div className="intro-actions">
+          <a className="connect-action" href="#demo">try the demo <span aria-hidden="true">↓</span></a>
+          <a href="/connect">connect your agent</a>
+        </div>
       </header>
       <section id="demo" className="demo" aria-labelledby="demo-title">
-        <div className="chapter"><span>02</span><h2 id="demo-title">Try a purchase request</h2></div>
+        <div className="chapter"><span>02</span><h2 id="demo-title">try the demo</h2></div>
         <div className="demo-body">
-          <p className="example-title">{request.description === ESIM_PRESET.description ? "Mobile data for Germany" : request.description || "Purchase request"}</p>
+          <p className="example-title">{request.description === ESIM_PRESET.description ? "mobile data for germany" : request.description || "purchase request"}</p>
           <p className="example-terms">{constraintSummary(request.constraints)}{request.maxDeliverySeconds && ` · Delivery within ${request.maxDeliverySeconds} s`} · Budget: {cap} test USDC</p>
+          <p className="action-note">compare live offers for a simulated eSIM. invited sessions can check out on Fuji. <a href="https://testnet.snowtrace.io/tx/0xbb0c58b05b9c77b0a028ffd8d142dde66a5778ffc4b2ca214b389f1ecfe90fb1" target="_blank" rel="noreferrer">view a purchase receipt ↗</a></p>
           <details className="brief">
-            <summary>Edit request</summary>
+            <summary>edit request</summary>
           <div className="field-title">
             <label htmlFor="description">Product or service</label>
             <button
@@ -787,7 +786,7 @@ export default function Home() {
           )}
         </div>
         {(!HOSTED || session?.presenter) && <details className="settings">
-          <summary>Demo settings</summary>
+          <summary>demo settings</summary>
           <div className="settings-content">
             <label htmlFor="scenario">Seller response</label>
             <select
@@ -854,7 +853,7 @@ export default function Home() {
         {order && <section className="result" aria-labelledby="result-title">
         <div className="section-header">
           <div>
-            <h2 id="result-title">Delivery and receipt</h2>
+            <h2 id="result-title">delivery and receipt</h2>
             <p role="status">
               {order
                 ? statusText[order.status] || order.status
@@ -949,7 +948,7 @@ export default function Home() {
         )}
         {order?.timeline?.length > 0 && (
           <details className="history">
-            <summary>Task history</summary>
+            <summary>task history</summary>
             <ol>
               {order.timeline.map((item, i) => (
                 <li key={`${item.type}-${i}`}>
@@ -971,17 +970,21 @@ export default function Home() {
         </section>}
         </div>
       </section>
-      <section id="kaynak" aria-labelledby="source-title" className="sources">
-        <div className="chapter"><span>03</span><h2 id="source-title">Bring your own agent</h2></div>
-        <div className="source-content">
-          <p>Start in Grok Bot, Muse or Dots with a request you can paste into your chat. For a custom agent, use the personal agent spec or the read-only connector.</p>
-          <div className="source-links"><a href="/connect">Choose your agent →</a><a href="/agents/spec.md">Agent spec ↗</a></div>
+      <section id="kaynak" aria-label="Integration guides" className="product-paths">
+        <div className="product-path">
+          <div className="chapter"><span>03</span><h2><a href="/connect">connect your agent</a></h2></div>
+          <p>Connect Grok Bot, Muse, Dots or your own agent and ask for a live quote.</p>
+        </div>
+        <div className="product-path">
+          <div className="chapter"><span>04</span><h2><a href="/sell">sell with oldubitti</a></h2></div>
+          <p>Use the merchant guide to bring one product and work with us on your first test order.</p>
         </div>
       </section>
       <footer className="product-footer">
         <span>{HOSTED ? "Avalanche Fuji · Testnet" : "Local Anvil rehearsal"}</span>
         {HOSTED && <a href="https://testnet.snowtrace.io/address/0x683E7e563e516F28dAD42d4929C89e11E32f4a75" target="_blank" rel="noreferrer">{session?.chain?.status === "reachable" ? `Vault · ${money(session.chain.free)} test USDC available ↗` : "View the vault ↗"}</a>}
-        <a href="https://github.com/ozgureyilmaz/oldubitti">GitHub ↗</a>
+        <a href="/docs">docs</a>
+        <a href="https://github.com/ozgureyilmaz/oldubitti">github ↗</a>
       </footer>
     </main>
   );

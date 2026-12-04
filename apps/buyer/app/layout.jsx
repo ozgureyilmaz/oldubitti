@@ -1,5 +1,5 @@
 import './style.css';
-export const metadata = {title: 'Oldubitti · Purchasing for personal agents', description: 'Compare offers and buy products or services within a budget and delivery deadline.'};
+export const metadata = {title: 'oldubitti · purchasing for personal agents', description: 'Give your agent a budget and a deadline. Compare seller offers, pay in USDC on Avalanche and retrieve your order.'};
 export default function Layout({children}) {
   return <html lang="en"><body>{children}</body></html>;
 }

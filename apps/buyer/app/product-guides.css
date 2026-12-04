@@ -1,0 +1,34 @@
+.product-guide h2 {
+  font-size: 21px;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+  margin-bottom: 10px;
+}
+.product-guide p + p { margin-top: 10px; }
+.guide-code {
+  padding: 12px 14px;
+  margin: 14px 0;
+  border-inline-start: 2px solid var(--line);
+  background: #fafafa;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.guide-methods {
+  padding-inline-start: 1.4rem;
+  margin: 0;
+  max-width: 64ch;
+  font-size: 15px;
+}
+.guide-methods li + li { margin-top: 8px; }
+.reference-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.product-guide .source-links span { color: var(--sub); }

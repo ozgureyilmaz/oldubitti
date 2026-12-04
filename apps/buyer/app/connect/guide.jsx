@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import ProductNav from "../product-nav";
 
 const endpoint = "https://oldubitti-mcp.solodot.workers.dev/mcp";
 const guide = "https://github.com/ozgureyilmaz/oldubitti/tree/master/packages/agent-mcp";
@@ -50,13 +51,13 @@ export default function ConnectGuide() {
   const [selected,setSelected] = useState("Grok Bot");
   const agent = agents[selected];
   return <main className="shell guide">
-    <nav className="index-nav" aria-label="Navigation"><a href="/">← Oldubitti</a><a href="/#demo">Try the demo</a></nav>
+    <ProductNav active="connect" />
     <header className="intro guide-intro">
-      <h1>Connect your personal agent<span>.</span></h1>
+      <h1>connect your agent</h1>
       <p className="intro-copy">Start with a price comparison. Your agent can read Oldubitti’s offers and Fuji vault status without a wallet, login or invitation.</p>
     </header>
     <section className="guide-step" aria-labelledby="choose-title">
-      <div className="chapter"><span>01</span><h2 id="choose-title">Choose your agent</h2></div>
+      <div className="chapter"><span>01</span><h2 id="choose-title">choose your agent</h2></div>
       <div className="client-switch" role="group" aria-label="Your personal agent">
         {Object.keys(agents).map(name=><button key={name} type="button" aria-pressed={selected===name} onClick={()=>setSelected(name)}>{name}</button>)}
       </div>
@@ -70,25 +71,24 @@ export default function ConnectGuide() {
       </div>
     </section>
     <section className="guide-step" aria-labelledby="compare-title">
-      <div className="chapter"><span>02</span><h2 id="compare-title">Check the first result</h2></div>
+      <div className="chapter"><span>02</span><h2 id="compare-title">check the first result</h2></div>
       <p>For the Germany example, Hızlı Hat offers 3-second delivery for 9.50 test USDC. Ekonomik Hat offers 8-second delivery for 8.50. Both prices include fees. Ask again with a budget of 9: only Ekonomik Hat qualifies.</p>
       <p className="guide-note">Both eSIMs are simulated. These times are seller estimates. If a tool or website is unavailable, your agent should report that instead of repeating these example prices.</p>
     </section>
     <section className="guide-step" aria-labelledby="spec-title">
-      <div className="chapter"><span>03</span><h2 id="spec-title">Personal agent specification</h2></div>
+      <div className="chapter"><span>03</span><h2 id="spec-title">personal agent specification</h2></div>
       <p>Give your agent the protocol to read, or import the read-only HTTP operations into a custom connector.</p>
       <div className="source-links"><a href={specUrl}>Read the agent spec ↗</a><a href={apiSpecUrl}>OpenAPI JSON ↗</a><a href="/agents/connector.mjs" download>Download JS connector ↓</a></div>
       <details className="connector-details"><summary>MCP URL and other clients</summary>
         <p>Add this URL to any client that supports Streamable HTTP. Leave authentication empty.</p>
         <CopyBlock text={endpoint} label="Copy MCP URL"/>
-        <p>Codex</p><CopyBlock text={`codex mcp add oldubitti --url ${endpoint}`} label="Copy Codex command"/>
         <p>Claude Code</p><CopyBlock text={`claude mcp add --transport http oldubitti ${endpoint}`} label="Copy Claude Code command"/>
       </details>
-      <details className="connector-details"><summary>Invited checkout and recovery</summary>
+      <details className="connector-details"><summary>invited checkout and recovery</summary>
         <p>An operator-issued invitation unlocks capped test purchases through the buyer page or local connector. Confirm the budget with the user. Reuse the same request ID after an interruption and look up the original receipt.</p>
         <div className="source-links"><a href={guide+"#invited-test-checkout"}>Local connector setup ↗</a><a href="/?rehearsal=1#demo">Open invited session →</a></div>
       </details>
     </section>
-    <footer className="guide-footer"><a href={guide}>Source and troubleshooting ↗</a></footer>
+    <footer className="guide-footer"><a href={guide}>source and troubleshooting ↗</a></footer>
   </main>;
 }
