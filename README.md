@@ -1,6 +1,6 @@
 # Oldubitti
 
-Oldubitti helps personal AI agents buy time-sensitive goods and services within a user-set budget. It requests quotes in parallel, selects the eligible offer with the shortest estimated delivery time and uses Avalanche for fast USDC payment confirmation. If a response goes missing, Oldubitti checks the existing order so the buyer can continue without starting over. Two simulated eSIM merchants provide the demo.
+Oldubitti lets a personal AI agent complete an urgent purchase from one instruction. The agent gets quotes in parallel, chooses the shortest estimated delivery within the user's budget, pays in USDC on Avalanche and retrieves the delivery. If a reply goes missing, Oldubitti checks the original order so the buyer can continue without starting over. The demo uses two simulated eSIM merchants.
 
 Give Grok Bot, Muse or Dots a read-only quote request from the [personal agent setup page](https://oldubitti.solodot.io/connect). Other agents can use the [personal agent specification](apps/buyer/public/agents/spec.md), [OpenAPI connector](apps/buyer/public/agents/openapi.json), or [MCP server](packages/agent-mcp/README.md). Invited buyers can use the local MCP connector for capped test checkout.
 
@@ -10,7 +10,7 @@ Give Grok Bot, Muse or Dots a read-only quote request from the [personal agent s
 |---|---|
 | **Event** | DeFi Hackathon · 4Vision × Team1 Türkiye · 2–5 Dec 2026 · Arkhaus İstanbul |
 | **Challenge / track** | Payments & Stablecoins |
-| **Short description** | Buy time-sensitive goods and services through a personal AI agent that picks the fastest eligible offer within budget and settles in USDC on Avalanche. |
+| **Short description** | Oldubitti lets personal AI agents complete urgent purchases by choosing the fastest eligible delivery within budget and paying in USDC on Avalanche. |
 | **Repository** | https://github.com/ozgureyilmaz/oldubitti |
 | **Live demo** | [Buyer](https://oldubitti.solodot.io/) · [Hızlı Hat](https://hizli-hat.solodot.workers.dev/) · [Ekonomik Hat](https://ekonomik-hat.solodot.workers.dev/) |
 | **Demo video** | Pending recording |
@@ -66,13 +66,15 @@ N/A. The target is Fuji C-Chain.
 
 ## 5. Problem
 
-A traveler who needs mobile data before boarding has to compare packages, prices and delivery estimates across stores before checking out. If a seller stops responding, the traveler can lose time restarting the purchase or buy two plans by switching before confirming the first order. Our first proposed user needs seven days of data in Germany with a firm spending limit. Traveler interviews are pending.
+A traveler who needs mobile data before boarding can ask a personal AI agent for recommendations and still have to compare delivery estimates, open a storefront and complete checkout. Card entry and additional verification can add steps. If the seller stops responding, restarting the purchase can waste time or result in two orders. Our first proposed user needs seven days of data in Germany and has a firm spending limit. Traveler interviews are pending.
+
+MPP and x402 give agents a way to make payments programmatically. For a time-sensitive purchase, the full workflow also includes finding the right offer, honoring the buyer's spending authority and getting the delivery back to the user. [MPP overview](https://stripe.com/blog/machine-payments-protocol) · [x402 payment flow](https://docs.cdp.coinbase.com/x402/core-concepts/how-it-works)
 
 ## 6. Solution
 
-1. Prepare a buyer-specific vault. The rehearsal starts with 20 test USDC, two approved sellers and a one-hour agent grant capped at 10 per task and 20 overall.
+1. Prepare a buyer-specific vault. The rehearsal starts with 20 test USDC funded via x402, two approved sellers and a one-hour agent grant capped at 10 per task and 20 overall.
 2. Request at least 5 GB for seven days. After reserving the budget, the engine requests signed quotes in parallel and selects the eligible offer with the shortest estimated delivery time. It uses total price to break ties.
-3. The winning merchant verifies the vault's settlement event before releasing its non-activating code. An explicit rejection lets the engine try the next seller on the same task. A lost reply triggers a lookup at the original seller, and an unresolved order stays pending. After payment, the engine can recover the original code from the same order.
+3. The vault settles the purchase in USDC on Avalanche Fuji. With fast C-Chain finality, the winning merchant can release the test code as soon as it verifies the settlement event. An explicit rejection lets the engine try the next seller on the same task. A lost reply triggers a lookup at the original seller, and an unresolved order stays pending. After payment, the engine can recover the original code from the same order.
 
 For A, the buyer pays 9.50, of which 9.00 reaches the seller and 0.50 reaches the platform. The proposed 0.25 buyer fee and 0.25 seller commission are pricing hypotheses. Operating costs and demand are unmeasured.
 
@@ -92,7 +94,7 @@ On the public buyer page, choose the Germany eSIM example or enter a product or 
 | 10 / missing delivery reply | Resume the paid task to obtain its original code. |
 | 8 / no eligible offer | No settlement. Background reconciliation releases the reserved funds at expiry. |
 
-The browser measures checkout start to displayed code. The integration suite separately times the local HTTP purchase through delivery. Seller ETA is simulated. The live speed comparison measures instruction to code, recording user approval, quote collection and Fuji payment confirmation as separate steps. The hosted rehearsal took 11.543 s from task creation to recorded delivery. The interval from the session-ready message in Grok Bot to its delivery report was approximately 68 s. The first browser appearance of the code and a comparable manual checkout remain unmeasured. [Demo measurements](live-demo/README.md#after-each-rehearsal)
+The pilot target is **30–60 seconds from the buyer's instruction to the displayed test eSIM code** with a pre-funded vault and an active spending grant. The hosted rehearsal took 11.543 s from task creation to recorded delivery. Grok Bot's session-ready message and its delivery report were approximately 68 s apart. The first browser appearance of the code and a comparable manual checkout remain unmeasured. Seller delivery estimates are simulated. [Measurement plan and rehearsal results](live-demo/README.md#after-each-rehearsal)
 
 ## 8. Architecture
 
