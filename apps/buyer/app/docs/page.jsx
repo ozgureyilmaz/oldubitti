@@ -38,7 +38,9 @@ export default function DocsPage() {
       <h2 id="settlement-reference">settlement</h2>
       <p>The buyer’s vault reserves a task budget and pays the seller and platform in test USDC. Each task can settle once.</p>
       <ul className="reference-links">
-        <li><a href={vault}>verified Fuji vault</a></li>
+        <li><a href="/spending">personal spending setup</a></li>
+        <li><a href="/agents/personal-spending.md">personal agent signing guide</a></li>
+        <li><a href={vault}>verified demo vault on Fuji</a></li>
         <li><a href="https://testnet.snowtrace.io/tx/0xbb0c58b05b9c77b0a028ffd8d142dde66a5778ffc4b2ca214b389f1ecfe90fb1">example settlement receipt</a></li>
       </ul>
     </section>

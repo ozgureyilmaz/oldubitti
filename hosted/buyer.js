@@ -1,7 +1,10 @@
+import { personalSeller } from './personal-seller.js';
 import { normalizeRequirements } from '@oldubitti/protocol';
 import { validateEsimOffer } from '@oldubitti/merchant/product';
 import { auth, cookie, getPrincipal } from './auth.js';
 import { encodeHeader } from './x402.js';
+import { personalFundingInput, personalFundPath } from './personal-funding.js';
+export { PersonalFundingIntent } from './personal-funding-object.js';
 export { DemoMerchant, VaultDemo } from './state.js';
 import { deployTx, vaultAddress, usdc, vaultStatus } from './fuji.js';
 
@@ -56,6 +59,26 @@ export default {
       if (origin && origin !== url.origin) return json({error:'Farklı kaynak.'},403);
       if (env.PUBLIC_LIMIT && !(await env.PUBLIC_LIMIT.limit({key:request.headers.get('cf-connecting-ip') || 'unknown'})).success) {
         return json({error:'Bir dakika sonra tekrar deneyin.'},429,{'retry-after':'60'});
+      }
+      if (request.method === 'POST' && url.pathname === personalFundPath) {
+        const input = personalFundingInput(await readBody(request));
+        const signature = request.headers.get('payment-signature');
+        if (signature && signature.length > 4096) return json({error:'Payment signature is too large.'},400);
+        const intent = env.PERSONAL_FUNDING.getByName(`${input.vault.toLowerCase()}:${input.intentId}`);
+        const {status,result} = await intent.fund(input,url.origin,signature);
+        if (result.challenge) return json({status:'signature_required',authorization:result.authorization},402,
+          {'payment-required':encodeHeader(result.challenge)});
+        if (result.proof) {
+          const {transaction,payer,network} = result.proof;
+          return json(result.proof,200,{'payment-response':encodeHeader({success:true,transaction,payer,network})});
+        }
+        if (result.pending) return json({status:'pending'},202,{'retry-after':'4'});
+        if (result.expired) return json({status:'expired',error:'This Fuji payment intent expired without settling.'},410);
+        return json(result,status);
+      }
+      if (request.method === 'POST' && url.pathname === '/api/personal-seller') {
+        const result = await personalSeller(env,await readBody(request));
+        return json(result.body ?? {error:'Merchant operation failed.'},result.status);
       }
       const state = env.VAULT_DEMO.getByName('fuji-vault-v1');
       const principal = getPrincipal(request,env);

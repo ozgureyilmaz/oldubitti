@@ -810,6 +810,7 @@ export default function Home() {
               ? `${money(session.free ?? session.chain.free)} available · ${money(session.reserved ?? session.chain.reserved)} reserved (test USDC)`
               : session ? "balance temporarily unavailable" : "loading balance…"}</p>
             <p>shared Fuji vault · funded by the demo operator</p>
+            <a className="demo-receipt" href="/spending">set up your own spending vault →</a>
           </div>}
           {HOSTED && showInvite && !session?.canPurchase && (
             <form className="invite" onSubmit={activate}>

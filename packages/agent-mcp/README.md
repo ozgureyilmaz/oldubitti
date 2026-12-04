@@ -51,6 +51,10 @@ The first tool accepts this input:
 {"requirements":{"category":"esim","description":"eSIM mobile data","constraints":{"country":"DE","days":7,"dataGB":5}}}
 ```
 
+## Personal spending vault
+
+An owner can use [spending setup](https://oldubitti.solodot.io/spending) with their own Fuji wallet and grant an agent address bounded spending authority. An agent with its own signer can then use the [signed merchant API](https://oldubitti.solodot.io/agents/personal-spending.md). The public MCP connector provides free previews; the invitation flow below uses the shared demo vault.
+
 ## Invited test checkout
 
 The hosted purchase demo uses limited operator-issued invitations. Use an invitation scoped to a buyer session. The vault owner prepares the grant separately. The connector does not request your signing key, hold funds or issue grants.

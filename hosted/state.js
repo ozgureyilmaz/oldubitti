@@ -23,13 +23,14 @@ export class DemoMerchant extends DurableObject {
     this.db = durableSql(ctx.storage.sql);
   }
 
-  merchant(id) {
+  merchant(id, trustedVault = vaultAddress) {
     if (!['A','B'].includes(id)) throw fail(404,'Satıcı bulunamadı.');
     const account = signerFor(this.env,id);
     if (!account) return null;
+    const verifier = equalAddress(trustedVault,vaultAddress) ? trusted : {client,isKnownVault:address => equalAddress(address,trustedVault)};
     if (!this.core) this.core = createMerchantCore({
       sellerId:id, privateKey:this.env['SELLER_'+id+'_KEY'], payout:account.address,
-      db:this.db, verifySettlement:createSettlementVerifier(trusted), verifyRelease:createReleaseVerifier(trusted)
+      db:this.db, verifySettlement:createSettlementVerifier(verifier), verifyRelease:createReleaseVerifier(verifier)
     });
     return this.core;
   }
@@ -38,6 +39,19 @@ export class DemoMerchant extends DurableObject {
     const merchant = this.merchant(id);
     if (!merchant || !equalAddress(body?.vaultAddress,vaultAddress)) return {status:404};
     try { return {status:200, body:await merchant.handle(path,body)}; }
+    catch (error) { return {status:error.status || 500}; }
+  }
+
+  personalIdentity(id) {
+    return signerFor(this.env,id)?.address;
+  }
+
+  async operatePersonal(id, trustedVault, path, body) {
+    // This RPC is called only after authorizeSeller; personal merchant objects are keyed by vault and seller.
+    if (equalAddress(trustedVault,vaultAddress) || !equalAddress(body.vaultAddress,trustedVault)) return {status:403};
+    const merchant = this.merchant(id,trustedVault);
+    if (!merchant) return {status:404};
+    try { return {status:200,body:await merchant.handle(path,body)}; }
     catch (error) { return {status:error.status || 500}; }
   }
 

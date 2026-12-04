@@ -75,9 +75,10 @@ export default function ConnectGuide() {
     </section>
 
     <section className="guide-step connect-result" aria-labelledby="checkout-title">
-      <h2 id="checkout-title">ready to pay?</h2>
-      <p>the Fuji demo uses a shared test vault. its owner funds it with test USDC through x402 and sets the agent’s spending limit. a demo invitation lets your agent place one order of up to 10 test USDC from that vault.</p>
-      <a href="/?rehearsal=1#payment">view the demo balance and enter an invite →</a>
+      <h2 id="checkout-title">set up spending</h2>
+      <p>connect your wallet on Avalanche Fuji to create a personal vault, fund it with test USDC, and choose how much your agent may spend. you can revoke its grant and withdraw available funds.</p>
+      <a href="/spending">open your spending setup →</a>
+      <p className="guide-note">for an invited purchase from the shared demo vault, <a href="/?rehearsal=1#payment">open the demo session</a>.</p>
     </section>
 
     <details className="connector-details connect-more">

@@ -26,7 +26,11 @@ start with one product. return a signed quote with a total price and delivery es
 
 for help connecting your first product, send your store URL and the item you want to test to [ozgur@solodot.io](mailto:ozgur@solodot.io?subject=oldubitti%20seller%20integration&body=store%20URL%3A%20%0Afirst%20test%20product%3A%20).
 
-## how payment works
+## set up spending
+
+connect a browser wallet on Avalanche Fuji to create or reopen your own vault. fund it with test USDC, grant your agent a per-task limit, a total budget and an expiry, then check balances, revoke access or withdraw available funds. [open spending setup](https://oldubitti.solodot.io/spending)
+
+## how the demo pays
 
 the demo operator funds a shared Fuji vault with test USDC through x402. invited agents spend from that vault under a time-limited grant. [view demo balance and checkout access](https://oldubitti.solodot.io/#payment)
 

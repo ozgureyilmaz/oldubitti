@@ -24,23 +24,24 @@ function parseSignature(header) {
   catch { throw shortError(400,'Geçersiz ödeme başlığı.'); }
 }
 
-export async function validatePayment(header, payer, now = Math.floor(Date.now()/1000)) {
+export async function validatePayment(header, payer, now = Math.floor(Date.now()/1000), expected = challenge) {
+  const {resource, accepts:[terms]} = expected;
   const input = parseSignature(header);
   const req = input?.accepted, auth = input?.payload?.authorization, signature = input?.payload?.signature;
   if (input?.x402Version !== 2 || input?.resource?.url !== resource.url ||
       req?.scheme !== terms.scheme || req?.network !== network || req?.amount !== terms.amount ||
-      !equalAddress(req?.asset,usdc) || !equalAddress(req?.payTo,vaultAddress) ||
+      !equalAddress(req?.asset,usdc) || !equalAddress(req?.payTo,terms.payTo) ||
       req?.maxTimeoutSeconds !== terms.maxTimeoutSeconds || req?.extra?.name !== terms.extra.name ||
       req?.extra?.version !== terms.extra.version ||
       (req.extra.assetTransferMethod ?? 'eip3009') !== 'eip3009' ||
-      !equalAddress(auth?.from,payer) || !equalAddress(auth?.to,vaultAddress) || auth?.value !== terms.amount ||
+      !equalAddress(auth?.from,payer) || !equalAddress(auth?.to,terms.payTo) || auth?.value !== terms.amount ||
       !hashPattern.test(auth?.nonce ?? '') || !/^0x[0-9a-fA-F]{130}$/.test(signature ?? '') ||
       !/^\d{1,12}$/.test(auth?.validAfter ?? '') || !/^\d{1,12}$/.test(auth?.validBefore ?? '') ||
       Number(auth.validAfter) >= Number(auth.validBefore) || Number(auth.validBefore) > now + terms.maxTimeoutSeconds + 15) {
     throw shortError(400,'Ödeme ağı, varlığı, kasa adresi, zaman aralığı veya bütçesi geçersiz.');
   }
   const authorization = {
-    from:payer, to:vaultAddress, value:terms.amount, validAfter:String(auth.validAfter),
+    from:payer, to:terms.payTo, value:terms.amount, validAfter:String(auth.validAfter),
     validBefore:String(auth.validBefore), nonce:auth.nonce.toLowerCase()
   };
   const valid = await verifyTypedData({
@@ -51,17 +52,17 @@ export async function validatePayment(header, payer, now = Math.floor(Date.now()
       {name:'from',type:'address'}, {name:'to',type:'address'}, {name:'value',type:'uint256'},
       {name:'validAfter',type:'uint256'}, {name:'validBefore',type:'uint256'}, {name:'nonce',type:'bytes32'}
     ]},
-    message:{...authorization, value:fundingAmount, validAfter:BigInt(authorization.validAfter), validBefore:BigInt(authorization.validBefore)}
+    message:{...authorization, value:BigInt(terms.amount), validAfter:BigInt(authorization.validAfter), validBefore:BigInt(authorization.validBefore)}
   }).catch(() => false);
   if (!valid) throw shortError(400,'USDC ödeme imzası geçersiz.');
   return {x402Version:2, resource, accepted:terms, payload:{signature,authorization}};
 }
 
-async function facilitatorCall(path, paymentPayload) {
+export async function facilitatorCall(path, paymentPayload) {
   try {
     const res = await fetch(facilitator+path,{
       method:'POST', headers:{'content-type':'application/json', accept:'application/json'}, redirect:'manual',
-      signal:AbortSignal.timeout(6500), body:JSON.stringify({x402Version:2,paymentPayload,paymentRequirements:terms})
+      signal:AbortSignal.timeout(6500), body:JSON.stringify({x402Version:2,paymentPayload,paymentRequirements:paymentPayload.accepted})
     });
     if ((res.status >= 300 && res.status < 400) || res.status >= 500 ||
         !res.headers.get('content-type')?.includes('application/json')) {
@@ -73,31 +74,32 @@ async function facilitatorCall(path, paymentPayload) {
   }
 }
 
-async function checkReceipt(row, txHash) {
+async function checkReceipt(row, txHash, requireExactBlockDelta) {
   const receipt = await client.getTransactionReceipt({hash:txHash}).catch(() => null);
   if (!receipt || receipt.status !== 'success') return null;
-  const auth = row.payment.payload.authorization;
+  const auth = row.authorization ?? row.payment.payload.authorization;
+  const amount = BigInt(auth.value);
   const logs = receipt.logs.filter(log => equalAddress(log.address,usdc));
   const authorization = parseEventLogs({abi:usdcAbi, logs, eventName:'AuthorizationUsed', strict:true})
     .filter(log => equalAddress(log.args.authorizer,auth.from) && log.args.nonce === auth.nonce);
   const transfers = parseEventLogs({abi:usdcAbi,logs,eventName:'Transfer',strict:true})
-    .filter(log => equalAddress(log.args.from,auth.from) && equalAddress(log.args.to,vaultAddress) && log.args.value === fundingAmount);
+    .filter(log => equalAddress(log.args.from,auth.from) && equalAddress(log.args.to,auth.to) && log.args.value === amount);
   if (authorization.length !== 1 || transfers.length !== 1) return null;
   const [before, after] = await Promise.all([
-    readUsdc('balanceOf',[vaultAddress],receipt.blockNumber-1n),
-    readUsdc('balanceOf',[vaultAddress],receipt.blockNumber),
+    readUsdc('balanceOf',[auth.to],receipt.blockNumber-1n),
+    readUsdc('balanceOf',[auth.to],receipt.blockNumber),
   ]);
-  if (after-before !== fundingAmount) throw shortError(409,'Makbuz bulundu. Kasa bakiye farkı ayrı inceleme gerektiriyor.');
-  return {success:true, transaction:txHash, payer:auth.from, network, amount:terms.amount,
-    asset:usdc, payTo:vaultAddress, blockNumber:String(receipt.blockNumber), balanceBefore:String(before), balanceAfter:String(after)};
+  if (requireExactBlockDelta && after-before !== amount) throw shortError(409,'Makbuz bulundu. Kasa bakiye farkı ayrı inceleme gerektiriyor.');
+  return {success:true, transaction:txHash, payer:auth.from, network, amount:String(amount),
+    asset:usdc, payTo:auth.to, blockNumber:String(receipt.blockNumber), balanceBefore:String(before), balanceAfter:String(after)};
 }
 
-async function recover(row) {
+export async function recover(row, {requireExactBlockDelta = true} = {}) {
   if (row.txHash) {
-    const receipt = await checkReceipt(row,row.txHash);
+    const receipt = await checkReceipt(row,row.txHash,requireExactBlockDelta);
     if (receipt) return receipt;
   }
-  const {from,nonce} = row.payment.payload.authorization;
+  const {from,nonce} = row.authorization ?? row.payment.payload.authorization;
   if (!await readUsdc('authorizationState',[from,nonce])) return null;
   const latest = await client.getBlockNumber();
   const minBlock = BigInt(row.fromBlock);
@@ -107,7 +109,11 @@ async function recover(row) {
   for (let block = minBlock; block <= end; block += 100n) {
     const logs = await client.getContractEvents({address:usdc,abi:usdcAbi,eventName:'AuthorizationUsed',
       args:{authorizer:from,nonce},fromBlock:block,toBlock:block+99n < end ? block+99n : end,strict:true});
-    if (logs.length) return checkReceipt(row,logs[0].transactionHash);
+    if (logs.length) {
+      const proof = await checkReceipt(row,logs[0].transactionHash,requireExactBlockDelta);
+      if (proof) return proof;
+      break;
+    }
   }
   throw shortError(409,'İmza zincirde kullanılmış görünüyor. Makbuz başka bir ödeme yapılmadan incelenmeli.');
 }

@@ -43,6 +43,10 @@
       {
         "name": "MERCHANTS",
         "class_name": "DemoMerchant"
+      },
+      {
+        "name": "PERSONAL_FUNDING",
+        "class_name": "PersonalFundingIntent"
       }
     ]
   },
@@ -53,6 +57,10 @@
         "VaultDemo",
         "DemoMerchant"
       ]
+    },
+    {
+      "tag": "v2-personal-funding",
+      "new_sqlite_classes": ["PersonalFundingIntent"]
     }
   ]
 }
