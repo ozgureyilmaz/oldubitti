@@ -1,0 +1,6 @@
+/agents/spec.md
+  Content-Type: text/markdown; charset=utf-8
+/agents/openapi.json
+  Content-Type: application/json; charset=utf-8
+/agents/connector.mjs
+  Content-Type: text/javascript; charset=utf-8

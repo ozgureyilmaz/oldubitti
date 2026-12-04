@@ -1,8 +1,8 @@
 # Oldubitti
 
-Oldubitti coordinates a bounded purchase of a product or service across independent sellers. Each intent binds a category, description, mandatory constraints and optional delivery limit. Two simulated eSIM merchants provide the stage example. When a seller goes silent, knowing whether it accepted the order matters more than finding the next offer.
+Oldubitti helps personal AI agents buy time-sensitive goods and services within a user-set budget. It requests quotes in parallel, selects the eligible offer with the shortest estimated delivery time and uses Avalanche for fast USDC payment confirmation. If a response goes missing, Oldubitti checks the existing order so the buyer can continue without starting over. Two simulated eSIM merchants provide the demo.
 
-Connect your personal agent through the public MCP endpoint to compare offers and inspect the Fuji vault. Invited buyers can use the local connector for a capped test checkout. [Connect an agent](https://oldubitti.solodot.io/connect) · [MCP server, setup and examples](packages/agent-mcp/README.md)
+Give Grok Bot, Muse or Dots a read-only quote request from the [personal agent setup page](https://oldubitti.solodot.io/connect). Other agents can use the [personal agent specification](apps/buyer/public/agents/spec.md), [OpenAPI connector](apps/buyer/public/agents/openapi.json), or [MCP server](packages/agent-mcp/README.md). Invited buyers can use the local MCP connector for capped test checkout.
 
 ## 1. At a glance
 
@@ -10,7 +10,7 @@ Connect your personal agent through the public MCP endpoint to compare offers an
 |---|---|
 | **Event** | DeFi Hackathon · 4Vision × Team1 Türkiye · 2–5 Dec 2026 · Arkhaus İstanbul |
 | **Challenge / track** | Payments & Stablecoins |
-| **Short description** | One bounded purchase of a product or service, recoverable across a lost merchant reply or delivery response. |
+| **Short description** | Buy time-sensitive goods and services through a personal AI agent that picks the fastest eligible offer within budget and settles in USDC on Avalanche. |
 | **Repository** | https://github.com/ozgureyilmaz/oldubitti |
 | **Live demo** | [Buyer](https://oldubitti.solodot.io/) · [Hızlı Hat](https://hizli-hat.solodot.workers.dev/) · [Ekonomik Hat](https://ekonomik-hat.solodot.workers.dev/) |
 | **Demo video** | Pending recording |
@@ -25,9 +25,11 @@ Connect your personal agent through the public MCP endpoint to compare offers an
 
 | Partner | Product | Feature | Role |
 |---|---|---|---|
-| Avalanche | Fuji C-Chain RPC | The public buyer reads the deployed vault. The authorized checkout uses native test USDC and verifies payment, reservation and release against Fuji. | Onchain settlement target |
+| Avalanche | Fuji C-Chain and native test USDC | The public buyer reads the deployed vault. Authorized checkout verifies reservations, payments and releases against Fuji. The seller verifies the settlement event before releasing delivery. | Fast payment confirmation on the delivery path |
 
 The vault checks chain ID 43113 at construction. Seller signatures bind chain ID and verifying contract. The spending model uses standard EVM capabilities. No L1 bonus claimed.
+
+Avalanche documents roughly one second for C-Chain consensus finality. This is a network figure. Oldubitti measures the full purchase separately, including quotes, reservation, payment and seller delivery. [Avalanche finality documentation](https://build.avax.network/docs/primary-network/exchange-integration#determining-finality)
 
 ## 3. Onchain deployments
 
@@ -61,13 +63,13 @@ N/A. The target is Fuji C-Chain.
 
 ## 5. Problem
 
-A traveler buying mobile data before a flight can retry when checkout stalls. If the seller already reserved the plan, switching immediately can buy two plans. Our first proposed user needs seven days of data in Germany with a firm spending limit. Traveler interviews are pending.
+A traveler who needs mobile data before boarding has to compare packages, prices and delivery estimates across stores before checking out. If a seller stops responding, the traveler can lose time restarting the purchase or buy two plans by switching before confirming the first order. Our first proposed user needs seven days of data in Germany with a firm spending limit. Traveler interviews are pending.
 
 ## 6. Solution
 
 1. Prepare a buyer-specific vault. The rehearsal starts with 20 test USDC, two approved sellers and a one-hour agent grant capped at 10 per task and 20 overall.
-2. Request at least 5 GB for seven days. The engine reserves the task budget once and compares signed offers by eligibility, estimated speed and total price.
-3. An explicit rejection permits fallback. A missing acknowledgment triggers a lookup at the original seller. An unresolved order stays pending. The merchant delivers its original non-activating code after verifying the vault's settlement log.
+2. Request at least 5 GB for seven days. After reserving the budget, the engine requests signed quotes in parallel and selects the eligible offer with the shortest estimated delivery time. It uses total price to break ties.
+3. The winning merchant verifies the vault's settlement event before releasing its non-activating code. An explicit rejection lets the engine try the next seller on the same task. A lost reply triggers a lookup at the original seller, and an unresolved order stays pending. After payment, the engine can recover the original code from the same order.
 
 For A, the buyer pays 9.50, of which 9.00 reaches the seller and 0.50 reaches the platform. The proposed 0.25 buyer fee and 0.25 seller commission are pricing hypotheses. Operating costs and demand are unmeasured.
 
@@ -87,7 +89,7 @@ On the public buyer page, choose the Germany eSIM example or enter a product or 
 | 10 / missing delivery reply | Resume the paid task to obtain its original code. |
 | 8 / no eligible offer | No settlement. Background reconciliation releases the reserved funds at expiry. |
 
-The browser timeline measures the purchase request to displayed code. The integration suite separately times the local HTTP purchase through delivery. Seller ETA is simulated. Public-chain confirmation, platform confirmation and natural-language agent latency require a live trial.
+The browser measures checkout start to displayed code. The integration suite separately times the local HTTP purchase through delivery. Seller ETA is simulated. The live speed comparison measures instruction to code, recording user approval, quote collection and Fuji payment confirmation as separate steps. A comparable manual checkout and the live agent timing are pending. [Demo measurements](live-demo/README.md#after-each-rehearsal)
 
 ## 8. Architecture
 

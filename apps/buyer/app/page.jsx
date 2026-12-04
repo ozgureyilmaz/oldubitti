@@ -630,9 +630,9 @@ export default function Home() {
       </nav>
       <header id="proje" className="intro">
         <h1>oldubitti<span>.</span></h1>
-        <p className="lede">Compare sellers and buy within your budget.</p>
-        <p className="intro-copy">Set a budget and delivery deadline. Your agent compares eligible sellers, places one order, and recovers the receipt if a reply gets lost.</p>
-        <div className="intro-actions"><a className="connect-action" href="/connect">Connect your agent <span aria-hidden="true">→</span></a><a href="#demo">Try the demo</a></div>
+        <p className="lede">Buy faster with your personal agent.</p>
+        <p className="intro-copy">Give your agent a budget and a deadline. Oldubitti finds the fastest eligible offer and uses Avalanche to confirm payment quickly.</p>
+        <div className="intro-actions"><a className="connect-action" href="/connect">Connect your personal agent <span aria-hidden="true">→</span></a><a href="#demo">Try the demo</a></div>
       </header>
       <section id="demo" className="demo" aria-labelledby="demo-title">
         <div className="chapter"><span>02</span><h2 id="demo-title">Try a purchase request</h2></div>
@@ -972,10 +972,10 @@ export default function Home() {
         </div>
       </section>
       <section id="kaynak" aria-labelledby="source-title" className="sources">
-        <div className="chapter"><span>03</span><h2 id="source-title">Use Oldubitti in your agent</h2></div>
+        <div className="chapter"><span>03</span><h2 id="source-title">Bring your own agent</h2></div>
         <div className="source-content">
-          <p>Connect over MCP to compare offers from your own chat. Invited sessions can also place and recover test purchases.</p>
-          <div className="source-links"><a href="/connect">Setup and example prompt →</a><a href="https://github.com/ozgureyilmaz/oldubitti/tree/master/packages/agent-mcp" target="_blank" rel="noreferrer">Connector source ↗</a></div>
+          <p>Start in Grok Bot, Muse or Dots with a request you can paste into your chat. For a custom agent, use the personal agent spec or the read-only connector.</p>
+          <div className="source-links"><a href="/connect">Choose your agent →</a><a href="/agents/spec.md">Agent spec ↗</a></div>
         </div>
       </section>
       <footer className="product-footer">

@@ -2,6 +2,19 @@
 
 Oldubitti has a public MCP server for comparing offers and checking its Avalanche Fuji test vault. The two participating stores sell simulated eSIMs. You can try the public tools without an account, invitation, wallet, or API key. [Interactive setup guide](https://oldubitti.solodot.io/connect)
 
+## Personal AI agents
+
+Start with the [personal agent specification](https://oldubitti.solodot.io/agents/spec.md). Grok Bot can use the Streamable HTTP MCP endpoint or its browser. For Muse, ask for a Custom Connector using the [public OpenAPI definition](https://oldubitti.solodot.io/agents/openapi.json); the buyer page is a fallback. For Dots, give your dot the buyer URL and a quote request. Native account availability, browser access and approval prompts depend on the host. The [setup page](https://oldubitti.solodot.io/connect) provides a ready-to-send request for each agent.
+
+The public API also has a [small JavaScript connector](../../apps/buyer/public/agents/connector.mjs). Download it and run from a runtime with native fetch, such as Node 22 or newer:
+
+```sh
+curl -fsSLo connector.mjs https://oldubitti.solodot.io/agents/connector.mjs
+node --input-type=module -e 'import {getQuotes} from "./connector.mjs"; console.log(await getQuotes({category:"esim",description:"eSIM mobile data",constraints:{country:"DE",days:7,dataGB:5}}))'
+```
+
+The connector exposes only public quote and status reads. The [HTTP contract](../../apps/buyer/public/agents/openapi.json) and [agent instructions](../../apps/buyer/public/agents/spec.md) ship with the site.
+
 ## Public connection
 
 Use the Streamable HTTP transport with this URL:

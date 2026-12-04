@@ -113,3 +113,8 @@ code { overflow-wrap: anywhere; }
 .copy-feedback { position:absolute; left:0; top:100%; font-size:12px; }
 .copy-feedback:empty { display:none; }
 .guide-note { margin-top:18px; color:var(--sub); }
+
+.route-title { font-size:16px; margin-bottom:5px; }
+.connector-details { margin-top:16px; border-top:1px solid var(--line); padding-top:8px; }
+.connector-details p { margin:10px 0 4px; }
+.guide-step .source-links { margin-top:16px; }

@@ -85,7 +85,7 @@ export async function startDemo({port = 0, taskSeconds = 180, reconcileMs = 2000
         const filename = !slug ? '/index.html' : extname(slug) ? slug : slug + '.html';
         const path = resolve(assets,'.' + filename);
         if (!path.startsWith(resolve(assets) + sep)) throw bad(404,'Not found');
-        const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.woff2':'font/woff2','.ico':'image/x-icon'};
+        const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.woff2':'font/woff2','.ico':'image/x-icon','.md':'text/markdown; charset=utf-8','.mjs':'text/javascript','.json':'application/json'};
         const bytes = await readFile(path).catch(() => { throw bad(404,'Run pnpm build to prepare the buyer interface'); });
         res.writeHead(200,{'content-type':types[extname(path)] || 'application/octet-stream','x-content-type-options':'nosniff'});
         return res.end(bytes);

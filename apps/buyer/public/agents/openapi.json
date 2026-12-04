@@ -1,0 +1,307 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Oldubitti public personal-agent connector",
+    "version": "1.0.0",
+    "description": "Read-only simulated seller offers and Fuji vault status. Amounts are integers in micro-USDC. Public access has no credential requirement."
+  },
+  "servers": [
+    {
+      "url": "https://oldubitti.solodot.io"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/api/quotes": {
+      "post": {
+        "operationId": "get_quotes",
+        "summary": "Compare merchant previews without spending",
+        "description": "Total price = sellerNet + platformFee. Apply the user budget to that sum. Unavailable offers contain a reason.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuoteRequest"
+              },
+              "example": {
+                "requirements": {
+                  "category": "esim",
+                  "description": "eSIM mobile data",
+                  "constraints": {
+                    "country": "DE",
+                    "days": 7,
+                    "dataGB": 5
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Seller previews",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quotes"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid requirements"
+          },
+          "429": {
+            "description": "Too many requests"
+          }
+        }
+      }
+    },
+    "/api/session": {
+      "get": {
+        "operationId": "get_status",
+        "summary": "Read public chain and merchant status",
+        "responses": {
+          "200": {
+            "description": "Public session status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Requirements": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "constraints": {
+            "type": "object",
+            "maxProperties": 32,
+            "propertyNames": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$",
+              "not": {
+                "enum": [
+                  "constructor",
+                  "prototype"
+                ]
+              }
+            },
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            }
+          },
+          "maxDeliverySeconds": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "category",
+          "description",
+          "constraints"
+        ],
+        "additionalProperties": false
+      },
+      "QuoteRequest": {
+        "type": "object",
+        "properties": {
+          "requirements": {
+            "$ref": "#/components/schemas/Requirements"
+          }
+        },
+        "required": [
+          "requirements"
+        ],
+        "additionalProperties": false
+      },
+      "AvailableOffer": {
+        "type": "object",
+        "properties": {
+          "sellerId": {
+            "type": "string"
+          },
+          "sellerNet": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "platformFee": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "etaSeconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "mock": {
+            "type": "boolean"
+          },
+          "preview": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sellerId",
+          "sellerNet",
+          "platformFee",
+          "etaSeconds"
+        ]
+      },
+      "DeclinedOffer": {
+        "type": "object",
+        "properties": {
+          "sellerId": {
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean",
+            "const": false
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sellerId",
+          "available",
+          "reason"
+        ]
+      },
+      "Quotes": {
+        "type": "object",
+        "properties": {
+          "quotes": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/AvailableOffer"
+                },
+                {
+                  "$ref": "#/components/schemas/DeclinedOffer"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "quotes"
+        ]
+      },
+      "Status": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "string"
+          },
+          "chain": {
+            "type": "object",
+            "properties": {
+              "chainId": {
+                "type": "integer"
+              },
+              "vaultAddress": {
+                "type": "string"
+              },
+              "token": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "reachable",
+                  "unavailable"
+                ]
+              },
+              "free": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reserved": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "grantId": {
+                "type": "string"
+              },
+              "deployTx": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "vaultAddress",
+              "status"
+            ]
+          },
+          "stores": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "id",
+                "url"
+              ]
+            }
+          },
+          "canPurchase": {
+            "type": "boolean"
+          },
+          "ready": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "network",
+          "chain",
+          "stores",
+          "canPurchase",
+          "ready"
+        ]
+      }
+    }
+  },
+  "externalDocs": {
+    "url": "https://oldubitti.solodot.io/agents/spec.md"
+  }
+}
