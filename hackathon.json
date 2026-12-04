@@ -3,7 +3,7 @@
   "event": "defi-hackathon-2026-12",
   "project": {
     "name": "Oldubitti",
-    "oneLiner": "Oldubitti helps personal AI agents buy time-sensitive goods and services from multiple sellers within a user-defined budget on Avalanche.",
+    "oneLiner": "Oldubitti lets personal AI agents complete urgent purchases by choosing the fastest eligible delivery within budget and paying in USDC on Avalanche.",
     "tracks": [
       "payments"
     ]
@@ -32,6 +32,14 @@
       "address": "0x683E7e563e516F28dAD42d4929C89e11E32f4a75",
       "deployTx": "0x3534a882a43a739d414d91dc5f3f4499b8c6fd75aa70f11aa37630b96d5a97ad",
       "verified": true
+    },
+    {
+      "name": "OldubittiVault (personal rehearsal)",
+      "role": "Personal buyer-owned vault used in the separate Fuji rehearsal",
+      "chainId": 43113,
+      "address": "0x3C6F725670854EA8E7eeCf8172f2Eb3Ae3a93E21",
+      "deployTx": "0x54dc12b3ce115842c47dcd1ba1356fdb5009955bffb2f3ab4ff7355bae60131c",
+      "verified": true
     }
   ],
   "demoTransactions": [
@@ -59,6 +67,56 @@
       "what": "Settled the same task once with 9 test USDC to Hızlı Hat and 0.50 to the platform",
       "chainId": 43113,
       "txHash": "0xbb0c58b05b9c77b0a028ffd8d142dde66a5778ffc4b2ca214b389f1ecfe90fb1"
+    },
+    {
+      "what": "x402 exact funding deposited 20 test USDC into the personal Fuji vault",
+      "chainId": 43113,
+      "txHash": "0x49cd45cb789feec2418c97726917e9895c01e8a3e5ad92783b504d893f7abbdc"
+    },
+    {
+      "what": "The personal vault owner granted the signer 10 test USDC per task and 20 total before the eSIM purchase",
+      "chainId": 43113,
+      "txHash": "0x9bda4769b97d3ef69fc1340bcd25a5878280bb0fc3c6b0011c2df92a6ed091d1"
+    },
+    {
+      "what": "Reserved 10 test USDC under the personal vault agent grant",
+      "chainId": 43113,
+      "txHash": "0x4c31ff949708994eb23884e75649b4ba9bf611c3819e173b70d8d7239d6635b6"
+    },
+    {
+      "what": "The personal vault settled 9.50 test USDC in one payment: 9.00 to Hızlı Hat and a 0.50 gross platform fee. It released the unused 0.50 of the reservation.",
+      "chainId": 43113,
+      "txHash": "0xab9f0bd9618a4909ac9aeae616b2d6bfc82e8d9a399447640206020e91ee90f5"
+    },
+    {
+      "what": "Reserved 10 test USDC in the shared vault for a separate Grok Bot direct HTTPS rehearsal",
+      "chainId": 43113,
+      "txHash": "0x0f0e83a39660fcbf580cbfbed9e38b930ddcc2269b78fb2db658613e8579fdaa"
+    },
+    {
+      "what": "Settled the direct HTTPS rehearsal once with 9 test USDC to Hızlı Hat and 0.50 to the platform",
+      "chainId": 43113,
+      "txHash": "0xd12eeadd2ed26d12f7e45f14658cf837fef36b1fd1717f200050fdf1c6047781"
+    },
+    {
+      "what": "Reserved 10 test USDC for the personal recording take before a seller quote error",
+      "chainId": 43113,
+      "txHash": "0xf9f312c9d7681e460f14e71b29ec7226dfaef2974cfa15ddfa8cbd84912359ef"
+    },
+    {
+      "what": "Recovered the same personal recording task and settled once with 9 test USDC to Hızlı Hat and 0.50 to the platform",
+      "chainId": 43113,
+      "txHash": "0x6810e95eb445ba74a22988c206efbf18ead7a36fc083b407d16e42424ac655f2"
+    },
+    {
+      "what": "Reserved 10 test USDC for the successful personal vault single-command rehearsal",
+      "chainId": 43113,
+      "txHash": "0xdbf8d5889fb29dbae5189b902e544aa8ff9737558344df30d988018947d3fb50"
+    },
+    {
+      "what": "Settled the successful personal vault one-command rehearsal for 9.50 test USDC",
+      "chainId": 43113,
+      "txHash": "0x0652720f098f832737b11be33f270fd062dea288cf21c46d13af3df93092a0e5"
     }
   ],
   "mocked": [

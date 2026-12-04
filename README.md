@@ -4,38 +4,257 @@ give your personal agent a budget and a deadline. oldubitti compares sellers, se
 
 [01 home](https://oldubitti.solodot.io/) · [02 try the demo](https://oldubitti.solodot.io/#demo) · [03 connect your agent](https://oldubitti.solodot.io/connect) · [04 sell with oldubitti](https://oldubitti.solodot.io/sell) · [05 docs](https://oldubitti.solodot.io/docs) · [06 github](https://github.com/ozgureyilmaz/oldubitti)
 
-## try the demo
+## 1. At a glance
 
-compare two offers for 5 GB of mobile data in Germany for seven days. anyone can compare prices and delivery estimates. invited sessions can buy a simulated eSIM with test USDC on Avalanche Fuji. [open the demo](https://oldubitti.solodot.io/#demo)
+| | |
+|---|---|
+| **Event** | DeFi Hackathon · 4Vision × Team1 Türkiye · 2–5 Dec 2026 · Arkhaus İstanbul |
+| **Challenge / track** | Payments & Stablecoins |
+| **Short description** | Oldubitti lets personal AI agents complete urgent purchases by choosing the fastest eligible delivery within budget and paying in USDC on Avalanche. |
+| **Repository** | https://github.com/ozgureyilmaz/oldubitti |
+| **Live demo** | [Buyer](https://oldubitti.solodot.io/) · [Hızlı Hat](https://hizli-hat.solodot.workers.dev/) · [Ekonomik Hat](https://ekonomik-hat.solodot.workers.dev/) |
+| **Demo video** | Pending recording |
+| **Pitch deck** | N/A |
+| **Network** | OldubittiVault deployed on Avalanche Fuji (43113). Integration tests use a private Anvil node with the same chain ID. |
+| **L1 bonus claimed** | No |
+| **Tech stack** | Solidity, Foundry, OpenZeppelin, viem, Cloudflare Workers and Durable Objects, Node.js, SQLite, Next.js and React |
+| **Team** | Özgür Eryılmaz |
+| **Status** | Compare two simulated eSIM offers without signing in. Inspect a completed personal-vault purchase and its Fuji transfers in the [60-second walkthrough](#60-second-walkthrough). |
 
-## connect your agent
+## 2. Event partner technologies
 
-add the public MCP endpoint to your agent using Streamable HTTP. public quotes and vault status are available without credentials.
+| Partner | Product | Feature | Role |
+|---|---|---|---|
+| Avalanche | Fuji C-Chain and native test USDC | The public buyer reads the deployed vault. Authorized checkout verifies reservations, payments and releases against Fuji. The seller verifies the settlement event before releasing delivery. | Fast payment confirmation on the delivery path |
 
-```text
-https://oldubitti-mcp.solodot.workers.dev/mcp
+The vault checks chain ID 43113 at construction. Seller signatures bind chain ID and verifying contract. The spending model uses standard EVM capabilities. No L1 bonus claimed.
+
+Avalanche documents roughly one second for C-Chain consensus finality. This is a network figure. Oldubitti measures the full purchase separately, including quotes, reservation, payment and seller delivery. [Avalanche finality documentation](https://build.avax.network/docs/primary-network/exchange-integration#determining-finality)
+
+## 3. Onchain deployments
+
+### 3.1 Contracts
+
+| Chain | Contract | Address | Deployment | Source |
+|---|---|---|---|---|
+| Avalanche Fuji (43113) | OldubittiVault | [`0x683E7e563e516F28dAD42d4929C89e11E32f4a75`](https://testnet.snowtrace.io/address/0x683E7e563e516F28dAD42d4929C89e11E32f4a75) | [Successful receipt, block 62,035,152](https://testnet.snowtrace.io/tx/0x3534a882a43a739d414d91dc5f3f4499b8c6fd75aa70f11aa37630b96d5a97ad) | [Sourcify exact match](https://repo.sourcify.dev/43113/0x683E7e563e516F28dAD42d4929C89e11E32f4a75) |
+| Avalanche Fuji (43113) | OldubittiVault (personal rehearsal) | [`0x3C6F725670854EA8E7eeCf8172f2Eb3Ae3a93E21`](https://testnet.snowtrace.io/address/0x3C6F725670854EA8E7eeCf8172f2Eb3Ae3a93E21) | [Block 62,084,466](https://testnet.snowtrace.io/tx/0x54dc12b3ce115842c47dcd1ba1356fdb5009955bffb2f3ab4ff7355bae60131c) | [Sourcify exact match](https://repo.sourcify.dev/43113/0x3C6F725670854EA8E7eeCf8172f2Eb3Ae3a93E21) |
+
+Both vaults use native Fuji test USDC (`0x5425890298aed601595a70AB815c96711a31Bc65`). The owner is also the platform fee recipient for these rehearsals.
+
+### 3.2 Transactions the demo shows
+
+| Step | Fuji receipt | Verified result |
+|---|---|---|
+| Agent gas | [Block 62,042,121](https://testnet.snowtrace.io/tx/0xda9ec03ccf2d61063308bfd394e226d4ff189942a7e51430c49b7cd2600f8af3) | The owner's transfer increased the hosted agent's balance by 0.02 test AVAX. |
+| Spending grant | [Block 62,042,125](https://testnet.snowtrace.io/tx/0xc8414a13d28cec554792eb18bbe7864ff01868c9c6a43920af0864a84f0dd929) | Grant 1 authorizes the hosted agent and both seller payouts with 10 test USDC per task and 20 total. |
+| x402 funding | [Block 62,067,971](https://testnet.snowtrace.io/tx/0xa2c5182bb8d2344ed9b666e521343fc98d2046a946808c10a9fc62a988d5daf4) | Owner authorization consumed. The vault received 20 test USDC. |
+| Task reservation | [Block 62,068,413](https://testnet.snowtrace.io/tx/0x594d0928de02f2d71b152ca41ed92aae5096c933d803a972943ca9f0ac73a3c5) | The agent reserved 10 test USDC on grant 1 for task `0xabe63ce0f5d31002f73c97859491b15bd472c2633c113214fef115daf4b32a5b`. |
+| Seller settlement | [Block 62,068,416](https://testnet.snowtrace.io/tx/0xbb0c58b05b9c77b0a028ffd8d142dde66a5778ffc4b2ca214b389f1ecfe90fb1) | The same task paid 9.00 test USDC to Hızlı Hat and 0.50 to Oldubitti, releasing the unused 0.50. The vault retained 10.50 available with zero reserved. |
+| Personal x402 funding | [Block 62,084,493](https://testnet.snowtrace.io/tx/0x49cd45cb789feec2418c97726917e9895c01e8a3e5ad92783b504d893f7abbdc) | An owner authorization deposited 20 test USDC into a separate personal vault. |
+| Personal spending grant | [Block 62,085,469](https://testnet.snowtrace.io/tx/0x9bda4769b97d3ef69fc1340bcd25a5878280bb0fc3c6b0011c2df92a6ed091d1) | The owner authorized the signer to spend up to 10 test USDC per task and 20 in total. |
+| Personal reservation | [Block 62,085,639](https://testnet.snowtrace.io/tx/0x4c31ff949708994eb23884e75649b4ba9bf611c3819e173b70d8d7239d6635b6) | The personal grant reserved 10 test USDC. |
+| Personal settlement | [Block 62,085,647](https://testnet.snowtrace.io/tx/0xab9f0bd9618a4909ac9aeae616b2d6bfc82e8d9a399447640206020e91ee90f5) | The same personal task paid 9.00 to Hızlı Hat and 0.50 to the platform. The vault retained 10.50 test USDC. |
+| Direct HTTPS rehearsal reservation | [Block 62,090,063](https://build.avax.network/explorer/fuji/c-chain/tx/0x0f0e83a39660fcbf580cbfbed9e38b930ddcc2269b78fb2db658613e8579fdaa) | A separate Grok Bot rehearsal reserved 10 test USDC in the shared vault. |
+| Direct HTTPS rehearsal settlement | [Block 62,090,066](https://build.avax.network/explorer/fuji/c-chain/tx/0xd12eeadd2ed26d12f7e45f14658cf837fef36b1fd1717f200050fdf1c6047781) | Hızlı Hat received 9.00 test USDC and the platform received 0.50. Grok Bot reported delivery about 19 seconds after the instruction. |
+| Personal recording take reservation | [Block 62,091,047](https://build.avax.network/explorer/fuji/c-chain/tx/0xf9f312c9d7681e460f14e71b29ec7226dfaef2974cfa15ddfa8cbd84912359ef) | The personal vault reserved 10 test USDC before a seller quote error. |
+| Personal recording take settlement | [Block 62,091,107](https://build.avax.network/explorer/fuji/c-chain/tx/0x6810e95eb445ba74a22988c206efbf18ead7a36fc083b407d16e42424ac655f2) | Recovery completed the original task with one settlement: 9.00 test USDC to Hızlı Hat and 0.50 to the platform. |
+| Personal single-command reservation | [Block 62,091,517](https://build.avax.network/explorer/fuji/c-chain/tx/0xdbf8d5889fb29dbae5189b902e544aa8ff9737558344df30d988018947d3fb50) | The personal vault reserved 10 test USDC. |
+| Personal single-command settlement | [Block 62,091,523](https://build.avax.network/explorer/fuji/c-chain/tx/0x0652720f098f832737b11be33f270fd062dea288cf21c46d13af3df93092a0e5) | The seller received 9.00 test USDC and the platform received 0.50. Grok Bot reported delivery about 27 seconds after the instruction. |
+
+The hosted order in the authorized Grok Bot session reached delivered status. [Rehearsal measurements](live-demo/README.md#hosted-fuji-rehearsal--4-december-2026)
+
+### 3.3 Own Avalanche L1
+
+N/A. The target is Fuji C-Chain.
+
+## 4. Built at the event
+
+- First project commit: 3 December 2026, 18:46:24 Istanbul time.
+- Built the vault, grant lifecycle, EIP-712 seller quotes, purchase engine, private mock delivery, buyer page, two merchant services and rehearsal runner.
+- Libraries and starter: 4Vision × Team1 Türkiye DeFi Hackathon template, Foundry, OpenZeppelin Contracts, viem, Next.js and React.
+- OpenAI assisted with planning, implementation, tests and browser rehearsal.
+
+## 5. Problem
+
+A traveler who needs mobile data before boarding can ask a personal AI agent for recommendations and still have to compare delivery estimates, open a storefront and complete checkout. Card entry and additional verification can add steps. If the seller stops responding, restarting the purchase can waste time or result in two orders. Our first proposed user needs seven days of data in Germany and has a firm spending limit. Traveler interviews are pending.
+
+MPP and x402 give agents a way to make payments programmatically. For a time-sensitive purchase, the full workflow also includes finding the right offer, honoring the buyer's spending authority and getting the delivery back to the user. [MPP overview](https://stripe.com/blog/machine-payments-protocol) · [x402 payment flow](https://docs.cdp.coinbase.com/x402/core-concepts/how-it-works)
+
+## 6. Solution
+
+1. Prepare a buyer-specific vault. The rehearsal starts with 20 test USDC funded via x402, two approved sellers and an expiring agent grant capped at 10 per task and 20 overall.
+2. Request at least 5 GB for seven days. After reserving the budget, the engine requests signed quotes in parallel and selects the eligible offer with the shortest estimated delivery time. It uses total price to break ties.
+3. The vault settles the purchase in USDC on Avalanche Fuji. With fast C-Chain finality, the winning merchant can release the test code as soon as it verifies the settlement event. An explicit rejection lets the engine try the next seller on the same task. A lost reply triggers a lookup at the original seller, and an unresolved order stays pending. After payment, the engine can recover the original code from the same order.
+
+**Economics of one order.** The buyer spent **9.50 test USDC** from the personal vault. Hızlı Hat received **9.00** and Oldubitti received **0.50** as its gross platform fee. The proposed pricing splits that fee into a 0.25 buyer fee and a 0.25 seller commission. The pilot will test willingness to pay and measure payment, infrastructure, support and refund costs per delivered order to estimate contribution margin. [Fuji settlement](https://testnet.snowtrace.io/tx/0xab9f0bd9618a4909ac9aeae616b2d6bfc82e8d9a399447640206020e91ee90f5)
+
+## 7. Demo
+
+### 60-second walkthrough
+
+1. **Compare at 10 test USDC.** Open the Germany 5 GB, seven-day eSIM demo and select **Compare offers**. Hızlı Hat costs 9.50 including fees and estimates 3 seconds. Ekonomik Hat costs 8.50 and estimates 8 seconds. Both qualify, so Hızlı Hat wins on speed. [Open the buyer demo](https://oldubitti.solodot.io/?preset=esim#demo)
+2. **Lower the budget to 9.** Change **Budget limit** (under **Edit request** if collapsed) and compare again. Hızlı Hat exceeds the cap. Ekonomik Hat becomes the fastest eligible seller. These two comparisons use simulated offers and spend no funds.
+3. **Follow a completed purchase.** In an earlier personal-vault rehearsal with the 10 test USDC cap, the signer reserved 10 and settled the same task once. Open the settlement and inspect its two USDC transfers: 9.00 to Hızlı Hat and 0.50 to the platform. The remaining 0.50 of the reservation became available again. The seller returned a non-activating test code. [Reservation](https://testnet.snowtrace.io/tx/0x4c31ff949708994eb23884e75649b4ba9bf611c3819e173b70d8d7239d6635b6) · [Settlement](https://testnet.snowtrace.io/tx/0xab9f0bd9618a4909ac9aeae616b2d6bfc82e8d9a399447640206020e91ee90f5) · [Order record](live-demo/personal-vault-grok-esim.md)
+
+For an independent account, open **Set up spending** with a Fuji browser wallet. Create or reopen a vault, fund it with test USDC, and set the agent, seller, budget and expiry limits. [Personal vault](https://oldubitti.solodot.io/spending) · [Personal agent integration](apps/buyer/public/agents/personal-spending.md)
+
+Run section 11 for a local checkout with disposable test funds. Each fresh browser session has a separate vault. The local scenarios below exercise seller fallback and recovery.
+
+| Cap / scenario | Local result |
+|---|---|
+| 10 / normal | A wins. Free balance 10.50, reserved 0. |
+| 9 / normal | B wins at 8.50. |
+| 10 / A rejects | B delivers the only order accepted. |
+| 10 / A loses its acceptance reply | A delivers its original order. B receives zero. |
+| 10 / A's status stays unknown | Original task remains pending. B receives no order and nobody receives funds. |
+| 10 / missing delivery reply | Resume the paid task to obtain its original code. |
+| 8 / no eligible offer | No settlement. Background reconciliation releases the reserved funds at expiry. |
+
+The pilot target is **30–60 seconds from the buyer's instruction to the displayed test eSIM code** with a pre-funded vault and an active spending grant. The hosted rehearsal took 11.543 s from task creation to recorded delivery. Grok Bot's session-ready message and its delivery report were approximately 68 s apart. The first browser appearance of the code and a comparable manual checkout remain unmeasured. Seller delivery estimates are simulated. [Measurement plan and rehearsal results](live-demo/README.md#after-each-rehearsal)
+
+## 8. Architecture
+
+```mermaid
+flowchart LR
+    UI[Buyer HTTPS API and WebMCP] --> E[Purchase engine]
+    E <--> D[(Vault Durable Object SQLite)]
+    E <--> A[Store A mock merchant]
+    E <--> B[Store B mock merchant]
+    A <--> DA[(A orders)]
+    B <--> DB[(B orders)]
+    E --> V[OldubittiVault]
+    O[Owner wallet] --> X[x402 v2 exact facilitator]
+    X -->|Fuji test USDC funding| V
+    V --> P[Winning seller and platform]
+    A -->|Verify event| V
+    B -->|Verify event| V
 ```
 
-> find me 5 GB of data for seven days in Germany. my budget is 10 test USDC. show me the fastest offer within budget.
+| Component | Responsibility |
+|---|---|
+| Buyer | Session-bound tools and UI share one HTTP API. A request ID survives refresh. |
+| Engine | Persist intent and signed transaction hashes in a vault Durable Object. Pin unresolved attempts and reconcile them on retry and through durable alarms. |
+| Merchants | Separate signers, payout wallets, durable databases and non-activating codes. Public pages display aggregate counts. |
+| Vault | Bind the reservation to one grant and terms hash. Close it before paying the winning seller and fixed platform address. |
+| Funding | The owner authorizes one exact Fuji USDC transfer to the buyer vault with x402 v2. The API checks the authorization event, transfer and vault balance delta. |
 
-follow the [agent setup guide](https://oldubitti.solodot.io/connect) for Grok Bot, Muse and Dots, or use the [OpenAPI definition](https://oldubitti.solodot.io/agents/openapi.json) for a custom client.
+### 8.1 Security and risks
 
-## sell with oldubitti
+| Path / risk | Handling | Evidence |
+|---|---|---|
+| Reserve more than available or granted | Account for simultaneous reservations and previous spend. | Foundry concurrent reservation, balance and grant limit tests |
+| Replay or modify settlement | One-way task state, expiring EIP-712 offer, seller/payout binding, per-vault domain. | Foundry duplicate, wrong domain and altered quote tests |
+| Partial payout or reentrancy | Set terminal state first, use a reentrancy guard and atomic SafeERC20 transfers. | First and second transfer failure rollback tests |
+| Withdraw reserved funds | Owner-only withdrawal bounded by token balance minus all reservations. | Withdrawal and unauthorized actor tests |
+| Release a live task or settle a revoked grant | Release after expiry or revocation. A grant generation change invalidates old authority. | Release timing, expiry and generation tests |
+| Invalid quote or stale price | Check both seller identity and signature, product constraints, safe integer amounts, deadline and budget. | Seller client validation and engine eligibility tests |
+| Duplicate order / lost delivery | Persist intent, attempt and merchant allocation, compare task-scoped payment before disclosing the code. | Concurrency, restart and HTTP integration tests |
+| Private delivery exposure | HTTP-only session cookie and buyer-scoped order lookup. Merchant dashboard shows aggregates. | Cross-buyer reads and cross-origin purchase rejection |
+| Duplicate or misdirected vault funding | Pin the Fuji chain, native test USDC, owner, verified vault and exact authorized amount. Persist the EIP-3009 authorization before settlement and reconcile its nonce and receipt before permitting any replacement. | Hosted 402 challenge and rejection tests. Verified authorization, transfer and vault balance delta in section 3.2. |
+| Decimals | Six-decimal integer accounting end to end. | Exact beneficiary balance deltas in Foundry and HTTP suite |
+| Lending, oracle or share inflation | No lending, oracle feed or pooled vault shares. | Single-owner budget accounting |
 
-start with one product. return a signed quote with a total price and delivery estimate, reserve it under a stable order ID, and deliver after verifying payment. the [seller guide](https://oldubitti.solodot.io/sell) walks through the [reference adapter](packages/merchant/README.md).
+No independent contract audit or static-analysis report. Use only the canonical test token for the public rehearsal.
 
-for help connecting your first product, send your store URL and the item you want to test to [ozgur@solodot.io](mailto:ozgur@solodot.io?subject=oldubitti%20seller%20integration&body=store%20URL%3A%20%0Afirst%20test%20product%3A%20).
+**What if the seller stops responding?** In local Anvil trials, the engine recovered the original order in **5/5** cases where the first seller accepted but its reply was lost. In **5/5** separate trials where acceptance remained unknown, the engine kept the task pending. The second seller received zero orders and neither seller received payment. [Local trial results](live-demo/README.md#local-rehearsal--3-december-2026)
 
-## set up spending
+On Fuji, a seller quote failed after the personal vault reserved funds. An operator resumed the original task and it settled once. If a seller permanently fails to deliver after payment, the buyer still needs support and an explicit refund policy. [Recovery record](live-demo/README.md#personal-recording-take-recovery--4-december-2026) · [Fuji settlement](https://testnet.snowtrace.io/tx/0x6810e95eb445ba74a22988c206efbf18ead7a36fc083b407d16e42424ac655f2)
 
-connect a browser wallet on Avalanche Fuji to create or reopen your own vault. fund it with test USDC, grant your agent a per-task limit, a total budget and an expiry, then check balances, revoke access or withdraw available funds. [open spending setup](https://oldubitti.solodot.io/spending)
+## 9. Tech stack
 
-## how the demo pays
+| Layer | Implementation |
+|---|---|
+| Contracts | Solidity and OpenZeppelin, Foundry tests |
+| Frontend | Next.js static export and React |
+| Services | Cloudflare Workers, Durable Objects SQLite, viem and local Node.js with node:sqlite |
+| Test network | Avalanche Fuji C-Chain and native test USDC. Disposable Anvil for local rehearsal |
+| Funding | x402 v2 exact, USDC EIP-3009 and Ultravioleta facilitator |
+| Agent integration | Streamable HTTP MCP, WebMCP, public OpenAPI and JS connector, and signed personal-vault merchant requests |
 
-the demo operator funds a shared Fuji vault with test USDC through x402. invited agents spend from that vault under a time-limited grant. [view demo balance and checkout access](https://oldubitti.solodot.io/#payment)
+## 10. AI and agents
 
-the vault reserves the task budget, pays the chosen seller and platform fee in one transaction, and releases the remainder. if a seller’s reply goes missing, oldubitti checks the existing order before switching sellers.
+The engine ranks by ETA and price after its product adapter validates every mandatory condition. The vault verifies a seller signature over the complete request hash. A synthetic document service exercises the same fallback and delivery logic in a test. The only runnable merchants supply simulated eSIMs.
 
-in a Fuji demo, Grok Bot bought one simulated eSIM for 9.50 test USDC. the seller received 9.00 and the platform received 0.50. [verified receipt and timing](presentation/fuji-rehearsal-evidence.md)
+The page exposes `get_quotes` and `get_order` to browsers with WebMCP. The `fulfill_purchase` tool is available in authorized rehearsal sessions. Tool calls and button clicks use the session-bound HTTP service. The host controls any additional tool approval prompts. The public MCP and HTTP connectors can compare offers and inspect Fuji status without credentials. The personal vault uses the agent’s own Fuji signer and time-limited merchant requests. [Connect an agent](https://oldubitti.solodot.io/connect) · [Hosted rehearsal](live-demo/hosted.md) · [Personal spending protocol](apps/buyer/public/agents/personal-spending.md)
 
-[technical docs](https://oldubitti.solodot.io/docs) · [local demo](live-demo/README.md#local-rehearsal--3-december-2026) · [license](LICENSE)
+## 11. Getting started
+
+Use Node 22.13+ with node:sqlite, pnpm 10.23 and Foundry (forge, anvil). From the repository root:
+
+```sh
+pnpm install --frozen-lockfile
+npm ci --prefix contracts
+pnpm build
+pnpm test
+pnpm demo
+```
+
+Open the printed loopback URL. Setup and purchase use a new disposable local blockchain. No user wallet is needed. The complete runner resets the chain and sessions on exit. The individual services persist their own records on disk during a run. The production-target setup uses a user-controlled signer. [Fuji preparation and signing](live-demo/fuji.md)
+
+The local runner generates disposable credentials. For standalone merchants each service needs its own settings. [Merchant launch instructions](packages/merchant/README.md)
+
+The hosted Worker commands, secrets and private signature steps are in the [hosted rehearsal guide](live-demo/hosted.md).
+
+| Variable | Scope |
+|---|---|
+| FUJI_RPC_URL | Fuji endpoint for the standalone merchant verifier |
+| TRUSTED_VAULT | Verified Fuji contract address trusted by that merchant |
+| DATABASE_PATH | Merchant's private persistent SQLite file |
+| SELLER_PRIVATE_KEY | Test-only quote signer, kept in the merchant process |
+| SELLER_PAYOUT | Authorized public payout address for this merchant |
+| MERCHANT_TOKEN | Separate backend credential per merchant |
+| PORT | Optional standalone merchant port |
+
+## 12. Project structure
+
+```text
+apps/buyer/           Buyer page and WebMCP tools
+apps/store-{a,b}/     Standalone merchant entry points
+packages/protocol/    Common requirements hash and typed quote
+packages/engine/      Durable purchase state and tests
+packages/merchant/    Merchant HTTP service, settlement verifier and tests
+contracts/            Vault and Foundry tests
+demo/                 Local chain, session server and integration tests
+hosted/               Cloudflare buyer and merchant Workers, durable SQLite and Fuji funding
+scripts/              Read-only Fuji checks and unsigned transaction preparation
+```
+
+## 13. What works, what does not
+
+| Feature | Status | Evidence or limitation |
+|---|---|---|
+| Reservation, single settlement, split and release | Verified on Fuji | The hosted rehearsal settled once using native Fuji test USDC. Anvil tests cover additional cases. |
+| Seller fallback, ambiguous acceptance and delivery recovery | Working locally | HTTP suite checks all three outcomes against balances |
+| eSIM offers, ETA, inventory and codes | Mock | Independent simulated merchants. Codes do not activate service. |
+| Buyer site tools | Local rehearsal | Current generic schema exercised through Chrome’s native WebMCP registry on local Anvil, including lost acceptance, duplicate invocation and a read-only order lookup. An earlier eSIM-specific version also ran in the ChatGPT in-app browser. The current Dot-to-Fuji flow awaits rehearsal. |
+| Fuji | Vault deployed and verified | Successful creation, agent gas and spending grant receipts. The vault source is verified. Funding, reservation and settlement are linked in section 3.2. |
+| x402 funding | Verified on Fuji | Owner-signed exact funding settled for both the shared demo and a separate personal vault. |
+| Personal spending | Verified on Fuji | A separate owner vault received 20 test USDC, reserved 10 and settled one purchase for 9.50. See section 3.2. |
+| Hosting and agent rehearsal | Public HTTPS | Three signed-out entry points. Grok Bot completed the purchase in its own authorized browser session. Dot rehearsal and first-display timing are pending. |
+
+The hosted rehearsal uses one funded vault, a time-limited grant and one purchase per invite. Public visitors have read-only access to chain status and mock offers. The local runner resets its disposable drill on exit. An actual payment with prolonged delivery failure requires support and an explicit refund policy.
+
+## 14. Team
+
+| Name | Role | GitHub |
+|---|---|---|
+| Özgür Eryılmaz | Solo builder | [ozgureyilmaz](https://github.com/ozgureyilmaz) |
+
+## 15. Anything else
+
+| Jury question | Answer |
+|---|---|
+| What runs on Fuji? | Vault creation, funding, authorization, reservation and settlement. The two eSIM stores simulate inventory and delivery. |
+| What happens if a seller reply is lost? | The engine checks the first order. Another seller can be tried after a definitive rejection or cancellation. The vault allows one payment per task. |
+| Who uses this first? | An international traveler who needs mobile data before departure and currently compares and checks out at individual stores. |
+| Why Avalanche? | The seller uses the Fuji C-Chain receipt to verify settlement before delivery. Confirmation time is part of the buyer’s wait. |
+| How does it make money? | A 9.50 test order pays the seller 9.00 and the platform 0.50. The fee split is a hypothesis for a pilot. |
+| What was built during the event? | The vault, purchase engine, two merchant adapters, agent connections and demo UI were built from the event template and open-source libraries. |
+| What comes next? | Test real supply and traveler demand through a small pilot with one event organizer. It needs an eSIM supplier, traveler participation and measured fees and delivery time. |
+
+Pilot participation, distribution economics and conversion remain unmeasured. [Rehearsal and pilot plan](docs/plans/06-scoring-pilot-and-submission.md)
+
+## 16. License
+
+[MIT](LICENSE).
