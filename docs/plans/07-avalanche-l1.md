@@ -18,7 +18,7 @@ At the pre-change baseline, 77 automated tests passed: 24 engine, 11 merchant, 7
 
 After the personal spending implementation, all 89 automated tests passed. A separate local browser rehearsal covered wallet reconnect, vault creation, funding with a simulated facilitator, grant creation, revocation and withdrawal. On 4 December an owner created a personal vault on public Fuji and funded it with 20 test USDC through x402. The deployment receipt, token events and balances were verified against the Fuji RPC. [Personal vault funding receipt](../../live-demo/personal-vault-funding.md)
 
-The product root README currently triggers seven missing template rows/headings in the organizer's checker, and the manifest lacks a demo-video link. Arrange the organizer-accepted submission revision with an up-to-date template README, video and evidence before claiming readiness. The older tagged README alone will not include future L1 evidence.
+The working submission README restores the organizer's numbered sections. The published revision and working tree need a final submission check. The team must record any future L1 activity in the submission manifest and README after independent verification.
 
 ## Build and verify later
 

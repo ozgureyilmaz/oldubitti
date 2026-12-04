@@ -243,6 +243,8 @@ The hosted rehearsal uses one funded vault, a time-limited grant and one purchas
 
 ## 15. Anything else
 
+[Markdown pitch](presentation/demo-video.md) · [Stage flow and two-minute jury rehearsal](presentation/jury-rehearsal.md)
+
 | Jury question | Answer |
 |---|---|
 | What runs on Fuji? | Vault creation, funding, authorization, reservation and settlement. The two eSIM stores simulate inventory and delivery. |

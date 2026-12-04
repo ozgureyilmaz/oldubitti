@@ -5,9 +5,12 @@
 ## Ön hazırlık
 
 - [ ] Özel takım sayfanda **1. adım** kaydedilmediyse yerel ön hazırlık taslağındaki yanıtları gir ve “Formu kaydet” düğmesine bas. Track olarak **Payments & Stablecoin Finance** seç. 5. alana Avalanche ve Fuji’de ilk geliştirme deneyimin olduğunu yaz, 7. alanı boş bırak. Kickoff’ta cuma sabahı mentor eşleşmesi için bu yanıtların kullanılacağı belirtildi.
-- [ ] Repo biçimini organizatörle netleştir. Bu repo bağımsız olarak açıldı. Kickoff mesajında şablona uyumun yeterli olduğu, yazılı rehberde ise fork gerektiği belirtiliyor. Sorulacak soru: “Oldubitti resmî şablonun dosyalarını ve README yapısını kullanıyor. Bu repo linkini olduğu gibi teslim edebilir miyim?”
+- [x] Public repo teslim için yeterli. Teslim bağlantısı [ozgureyilmaz/oldubitti](https://github.com/ozgureyilmaz/oldubitti).
 
 ## Pazar ihtiyacı ve sunum
+
+- [x] Markdown sunumu, sahne akışı ve jüri sorularını hazırla. [Sunum](presentation/demo-video.md) · [Jüri provası](presentation/jury-rehearsal.md)
+- [ ] GPT Live’da 45 dakika çalış. Son turu iki dakikalık, kesintisiz jüri soru-cevap olarak prova et.
 
 - [ ] Agentic commerce talebindeki değişimi gösteren tweetleri ve veri kaynaklarını paylaş. Sunumun “Neden şimdi?” bölümünde kullanacağımız her sayı için ilk kaynağı, ölçülen davranışı (ajan yönlendirmesi, tamamlanan sipariş veya harcama) ve karşılaştırılan dönemleri doğrulayalım. Oldubitti’nin çok satıcılı satın alma akışına doğrudan ihtiyaç gösteren kullanıcı örneklerini de [pilot bulgularıyla](docs/plans/06-scoring-pilot-and-submission.md) birlikte değerlendirelim.
 
@@ -16,15 +19,21 @@
 - [x] Kasa sahibi MetaMask hesabını Avalanche Fuji C-Chain üzerinde doğruladı (43113).
 - [x] Sahip hesabında gas için test AVAX ve prova için 20 test USDC doğrulandı.
 - [x] OldubittiVault dağıtıldı. Kaynak kodu Sourcify ve gezginde doğrulandı. [Dağıtım makbuzu](https://testnet.snowtrace.io/tx/0x3534a882a43a739d414d91dc5f3f4499b8c6fd75aa70f11aa37630b96d5a97ad)
-- [ ] MetaMask’ta 20 test USDC için x402 fonlamasını incele. Hedef, dağıtılan `0x683E7e563e516F28dAD42d4929C89e11E32f4a75` kasası. Mevcut ödeme sonucunu aynı oturumdan kontrol et ve doğrulanmış makbuzu kaydet.
-- [ ] Ajanın test AVAX gas bakiyesini kontrol et. İki satıcıya yönelik yetkinin süre sonunu, görev başına 10 ve toplam 20 test USDC sınırını incele. İmzadan sonra zincirdeki yetkiyi doğrula. [Canlı prova ayarları](live-demo/hosted.md)
+- [x] Paylaşılan kasa ve kişisel prova kasası ayrı x402 işlemleriyle 20 test USDC aldı. [Makbuzlar](README.md#32-transactions-the-demo-shows)
+- [x] Fuji’de ajan gas bakiyesi, sınırlı harcama yetkisi ve Grok Bot satın alma makbuzları doğrulandı. [Kişisel kasa provası](live-demo/personal-vault-grok-esim.md)
 - [ ] Sahne günü yetkinin kalan süresini, cüzdan gas bakiyesini ve kasanın harcanabilir bakiyesini yeniden kontrol et.
 
 ## Kişisel ajan ve demo
 
-- [ ] Kendi Dot oturumunda Oldubitti sayfasını aç. [Demo bağlamını](docs/plans/05-dot-setup-and-live-demo.md#presenter-preflight) önceden yükle, sunulan site izinlerini incele ve salt okunur teklif çağrısını dene. Dot tek komutluk test alımını tamamlayamıyorsa aynı akışı Grokbot hesabında desteklenen bir bağlantıyla prova et.
-- [ ] Bir prova yap. Dot’tan “Almanya için yedi günlük, en az 5 GB internet al. Tüm ücretler dahil 10 test USDC’yi geçme” diye iste. Mesajdan sonra yeni talimat, cüzdan imzası veya tıklama gerekip gerekmediğini kaydet. İlk satıcı kesin reddettiğinde diğerine geçişi, tek Fuji tahsilatını ve test kodunu gör. Tek komutlu canlı akış için provayı bu ölçütlerle geçen ajanı kullan.
+- [x] Grok Bot, kişisel kasada tek komutla Fuji üzerinden 9,50 test USDC’lik simüle eSIM siparişini tamamladı. Komuttan teslim mesajına yaklaşık 27 saniye geçti. [Prova kanıtı](live-demo/README.md#personal-vault-single-command-run--4-december-2026)
+- [ ] Yeni canlı satın alma gösterilecekse sahne öncesinde güncel grant ve boş bir prova oturumu ile akışı kontrol et.
 - [ ] **En fazla 2 dakika 30 saniyelik** demo videosunu kaydet. Kullanıcı isteğini, seçilen teklifi, satıcı ve platform paylarını ve Fuji’deki işlemi göster. eSIM mağazalarının ve kurulum kodunun simülasyon olduğunu söyle. Videoyu yayımla ve bağlantıyı oturum açmadan izleyebildiğini kontrol et.
+
+## Ürün ve dağıtım
+
+- [x] Ajan bağlantısı, satıcı entegrasyonu ve kişisel fonlama rehberlerini canlıda doğrula. [Connect](https://oldubitti.solodot.io/connect) · [Docs](https://oldubitti.solodot.io/docs) · [Spending](https://oldubitti.solodot.io/spending)
+- [ ] Yeni arayüzü ve P1 düzeltmelerini ayrı ayrı incele. Onaylanan sürümü GitHub’a al. Worker dağıtımı yapılacaksa davet eşlemesini ve bekleyen siparişleri önce kontrol et. [Fuji dağıtım notu](live-demo/fuji.md)
+- [ ] Ayrı Avalanche L1 çalışması. Zincir operatörü, genesis, L1 profili, token ve canlı L1 satın alma kanıtı tamamlanınca yeniden değerlendir. Hackathon manifestinde mevcut Fuji C-Chain kanıtı kullanılıyor. [L1 planı](docs/plans/07-avalanche-l1.md)
 
 ## Teslim ve jüri
 
