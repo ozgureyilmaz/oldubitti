@@ -44,6 +44,11 @@
       "what": "The owner granted the hosted agent 10 test USDC per task and 20 total with two approved sellers",
       "chainId": 43113,
       "txHash": "0xc8414a13d28cec554792eb18bbe7864ff01868c9c6a43920af0864a84f0dd929"
+    },
+    {
+      "what": "x402 exact funding increased the buyer vault balance from 0 to 20 Fuji test USDC",
+      "chainId": 43113,
+      "txHash": "0xa2c5182bb8d2344ed9b666e521343fc98d2046a946808c10a9fc62a988d5daf4"
     }
   ],
   "mocked": [

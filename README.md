@@ -47,8 +47,9 @@ The deployed vault's token is native Fuji test USDC (`0x5425890298aed601595a70AB
 |---|---|---|
 | Agent gas | [Block 62,042,121](https://testnet.snowtrace.io/tx/0xda9ec03ccf2d61063308bfd394e226d4ff189942a7e51430c49b7cd2600f8af3) | The owner's transfer increased the hosted agent's balance by 0.02 test AVAX. |
 | Spending grant | [Block 62,042,125](https://testnet.snowtrace.io/tx/0xc8414a13d28cec554792eb18bbe7864ff01868c9c6a43920af0864a84f0dd929) | Grant 1 authorizes the hosted agent and both seller payouts with 10 test USDC per task and 20 total. |
+| x402 funding | [Block 62,067,971](https://testnet.snowtrace.io/tx/0xa2c5182bb8d2344ed9b666e521343fc98d2046a946808c10a9fc62a988d5daf4) | Owner authorization consumed. The vault received 20 test USDC. |
 
-The x402 funding and Fuji purchase receipts are pending. The separate local drills check EVM logs and token balances on Anvil.
+The Fuji purchase receipt is pending. The separate local drills check EVM logs and token balances on Anvil.
 
 ### 3.3 Own Avalanche L1
 
@@ -129,7 +130,7 @@ flowchart LR
 | Invalid quote or stale price | Check both seller identity and signature, product constraints, safe integer amounts, deadline and budget. | Seller client validation and engine eligibility tests |
 | Duplicate order / lost delivery | Persist intent, attempt and merchant allocation, compare task-scoped payment before disclosing the code. | Concurrency, restart and HTTP integration tests |
 | Private delivery exposure | HTTP-only session cookie and buyer-scoped order lookup. Merchant dashboard shows aggregates. | Cross-buyer reads and cross-origin purchase rejection |
-| Duplicate or misdirected vault funding | Pin the Fuji chain, native test USDC, owner, vault and 20 USDC amount. Persist the EIP-3009 authorization before settlement and reconcile its nonce and receipt before permitting any replacement. | Hosted 402 challenge and rejection tests. Successful Fuji payment evidence pending. |
+| Duplicate or misdirected vault funding | Pin the Fuji chain, native test USDC, owner, vault and 20 USDC amount. Persist the EIP-3009 authorization before settlement and reconcile its nonce and receipt before permitting any replacement. | Hosted 402 challenge and rejection tests. Verified authorization, transfer and vault balance delta in section 3.2. |
 | Decimals | Six-decimal integer accounting end to end. | Exact beneficiary balance deltas in Foundry and HTTP suite |
 | Lending, oracle or share inflation | No lending, oracle feed or pooled vault shares. | Single-owner budget accounting |
 
@@ -202,8 +203,8 @@ scripts/              Read-only Fuji checks and unsigned transaction preparation
 | Seller fallback, ambiguous acceptance and delivery recovery | Working locally | HTTP suite checks all three outcomes against balances |
 | eSIM offers, ETA, inventory and codes | Mock | Independent simulated merchants. Codes do not activate service. |
 | Buyer site tools | Local rehearsal | Current generic schema exercised through Chrome’s native WebMCP registry on local Anvil, including lost acceptance, duplicate invocation and a read-only order lookup. An earlier eSIM-specific version also ran in the ChatGPT in-app browser. The current Dot-to-Fuji flow awaits rehearsal. |
-| Fuji | Vault deployed and verified | Successful creation, agent gas and spending grant receipts. The vault source is verified. Funding and purchase receipts are pending. |
-| x402 funding | Live 402 challenge | The authorized endpoint advertises exact Fuji USDC and the deployed vault. The owner-signed settlement receipt is pending. |
+| Fuji | Vault deployed and verified | Successful creation, agent gas and spending grant receipts. The vault source is verified. Funding confirmed. Purchase receipt pending. |
+| x402 funding | Verified on Fuji | The authorized endpoint advertises exact Fuji USDC and the deployed vault. Owner-signed funding settled in block 62,067,971. |
 | Hosting and agent rehearsal | Public HTTPS | Three signed-out entry points. Grok Bot verified live read-only quotes. Dot access and agent purchase evidence pending. |
 
 The hosted rehearsal uses one funded vault, a time-limited grant and one purchase per invite. Public visitors have read-only access to chain status and mock offers. The local runner resets its disposable drill on exit. An actual payment with prolonged delivery failure requires support and an explicit refund policy.
