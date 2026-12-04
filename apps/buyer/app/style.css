@@ -159,3 +159,9 @@ code { overflow-wrap: anywhere; }
   .product-path { grid-template-columns: 1fr; gap: 5px; }
   .product-path p { margin-left: 26px; }
 }
+
+#payment { scroll-margin-top: 16px; }
+.demo-balance { margin: 14px 0 6px; }
+.demo-balance h3 { font-size: 15px; }
+.demo-balance p { font-size: 14px; }
+.demo-balance p:last-child { color: var(--sub); }

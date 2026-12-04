@@ -205,7 +205,7 @@ export default function Home() {
   useEffect(() => {
     const sync = () => {
       const name = location.hash.slice(1);
-      setSection(name === "demo" ? "demo" : name === "kaynak" ? "connect" : "home");
+      setSection((name === "demo" || name === "payment") ? "demo" : name === "kaynak" ? "connect" : "home");
     };
     sync();
     window.addEventListener("hashchange", sync);
@@ -567,7 +567,7 @@ export default function Home() {
     try {
       await api("/api/activate", {token:invite.trim()});
       setInvite("");
-      location.replace("/");
+      location.replace("/#payment");
     } catch (e) {
       setError(e.message);
     } finally { setBusy(""); }
@@ -803,7 +803,14 @@ export default function Home() {
             </p>
           </details>
         </details>
-        <div className="action-area">
+        <div id="payment" className="action-area">
+          {HOSTED && <div className="demo-balance">
+            <h3>demo payment balance</h3>
+            <p>{session?.chain?.status === "reachable"
+              ? `${money(session.free ?? session.chain.free)} available · ${money(session.reserved ?? session.chain.reserved)} reserved (test USDC)`
+              : session ? "balance temporarily unavailable" : "loading balance…"}</p>
+            <p>shared Fuji vault · funded by the demo operator</p>
+          </div>}
           {HOSTED && showInvite && !session?.canPurchase && (
             <form className="invite" onSubmit={activate}>
               <label htmlFor="invite">Demo invite code</label>
@@ -813,8 +820,10 @@ export default function Home() {
           )}
           {HOSTED && (!session?.canPurchase || (!session.ready && !intent?.taskId)) ? (
             <p className="action-note">{session?.canPurchase
-              ? "This demo session is waiting for vault funding and spending approval."
-              : "simulated eSIMs · checkout by invitation on Fuji"}</p>
+              ? (session.reason === "agent_gas_required" ? "checkout is waiting for the operator to fund network fees."
+                : session.reason === "x402_funding_required" ? "checkout is waiting for the operator to fund the vault."
+                : "checkout is waiting for the operator to enable the agent’s spending grant.")
+              : <>{showInvite ? "enter your invitation above to use the demo budget." : <><a href="/?rehearsal=1#payment">use a demo invite</a> to check out.</>} quotes are free.</>}</p>
           ) : !HOSTED && !session?.ready ? (
             <button
               className="primary"
@@ -838,14 +847,14 @@ export default function Home() {
                   : `Buy with a ${cap} test USDC limit`}
             </button>
           )}
-          {(!HOSTED || session?.canPurchase) && <p className="action-note">
+          {!HOSTED && <p className="action-note">
             {session?.ready ? (
               <>
                 Available: {money(session.free)} USDC · Reserved:{" "}
                 {money(session.reserved)} USDC
               </>
             ) : (
-              HOSTED ? "This session uses test USDC on Avalanche Fuji." : "The local demo vault starts with test funds."
+              "The local demo vault starts with test funds."
             )}
           </p>}
           {error && (
@@ -1015,7 +1024,7 @@ export default function Home() {
       </section>
       <footer className="product-footer">
         <span>{HOSTED ? "Avalanche Fuji · Testnet" : "Local Anvil rehearsal"}</span>
-        {HOSTED && <a href="https://testnet.snowtrace.io/address/0x683E7e563e516F28dAD42d4929C89e11E32f4a75" target="_blank" rel="noreferrer">{session?.chain?.status === "reachable" ? `Vault · ${money(session.chain.free)} test USDC available ↗` : "View the vault ↗"}</a>}
+        {HOSTED && <a href="https://testnet.snowtrace.io/address/0x683E7e563e516F28dAD42d4929C89e11E32f4a75" target="_blank" rel="noreferrer">demo vault on explorer ↗</a>}
         <a href="/docs">docs</a>
         <a href="https://github.com/ozgureyilmaz/oldubitti">github ↗</a>
       </footer>

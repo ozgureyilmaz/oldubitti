@@ -74,6 +74,12 @@ export default function ConnectGuide() {
       <a href="/#demo">check the offers in the demo →</a>
     </section>
 
+    <section className="guide-step connect-result" aria-labelledby="checkout-title">
+      <h2 id="checkout-title">ready to pay?</h2>
+      <p>the Fuji demo uses a shared test vault. its owner funds it with test USDC through x402 and sets the agent’s spending limit. a demo invitation lets your agent place one order of up to 10 test USDC from that vault.</p>
+      <a href="/?rehearsal=1#payment">view the demo balance and enter an invite →</a>
+    </section>
+
     <details className="connector-details connect-more">
       <summary>connector details and invited checkout</summary>
       <p>For a reusable connection, add the public MCP endpoint to a compatible client. Muse can also import the OpenAPI schema.</p>

@@ -28,7 +28,9 @@ for help connecting your first product, send your store URL and the item you wan
 
 ## how payment works
 
-x402 funds the buyer’s vault. the vault reserves the task budget, pays the chosen seller and platform fee in one transaction, and releases the remainder. if a seller’s reply goes missing, oldubitti checks the existing order before switching sellers.
+the demo operator funds a shared Fuji vault with test USDC through x402. invited agents spend from that vault under a time-limited grant. [view demo balance and checkout access](https://oldubitti.solodot.io/#payment)
+
+the vault reserves the task budget, pays the chosen seller and platform fee in one transaction, and releases the remainder. if a seller’s reply goes missing, oldubitti checks the existing order before switching sellers.
 
 in a Fuji demo, Grok Bot bought one simulated eSIM for 9.50 test USDC. the seller received 9.00 and the platform received 0.50. [verified receipt and timing](presentation/fuji-rehearsal-evidence.md)
 
