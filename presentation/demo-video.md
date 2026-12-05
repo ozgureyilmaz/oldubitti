@@ -27,12 +27,12 @@ flowchart TD
 
 > Oldubitti ile Almanya için 7 günlük, en az 5 GB’lık bir eSIM al. Tüm ücretler dahil 10 test USDC’yi geçme ve makbuzu göster.
 
-| Satıcı | Toplam | Simüle teslim tahmini | Provada sonuç |
+| Satıcı | Toplam | Simüle teslim tahmini | Demo sonucu |
 | --- | ---: | ---: | --- |
 | Hızlı Hat | 9,50 test USDC | 3 sn | **Checkout’a ilerleyen teklif** |
 | Ekonomik Hat | 8,50 test USDC | 8 sn | Bütçeye uygun |
 
-Son provada iki teklif paralel alındı. Hızlı Hat, daha kısa teslim tahminiyle checkout’a ilerledi. Grok Bot **yaklaşık 27 saniye** sonra test eSIM teslimini bildirdi. Fuji’de **9,00 test USDC** satıcıya ve **0,50** platforma gitti. Teklifler ve eSIM teslimatı simüle. [Canlı demo ↗](https://oldubitti.solodot.io/?preset=esim#demo) · [Prova kaydı](../live-demo/README.md#personal-vault-single-command-run--4-december-2026) · [Fuji makbuzu](https://build.avax.network/explorer/fuji/c-chain/tx/0x0652720f098f832737b11be33f270fd062dea288cf21c46d13af3df93092a0e5)
+Demo siparişi için iki teklif paralel alındı. Hızlı Hat, daha kısa teslim tahminiyle checkout’a ilerledi. Grok Bot **yaklaşık 27 saniye** sonra test eSIM teslimini bildirdi. Fuji’de **9,00 test USDC** satıcıya ve **0,50** platforma gitti. Teklifler ve eSIM teslimatı simüle. [Canlı demo ↗](https://oldubitti.solodot.io/?preset=esim#demo) · [Demo kaydı](../live-demo/README.md#personal-vault-single-command-run--4-december-2026) · [Fuji makbuzu](https://build.avax.network/explorer/fuji/c-chain/tx/0x0652720f098f832737b11be33f270fd062dea288cf21c46d13af3df93092a0e5)
 
 <details>
 <summary><strong>eSIM dışında nerede işe yarar?</strong></summary>
@@ -41,7 +41,7 @@ Son provada iki teklif paralel alındı. Hızlı Hat, daha kısa teslim tahminiy
 - **Son tren iptal olunca transfer.** “20 dakika içinde istasyondan alabilecek, 40 €’yu aşmayan bir araç ayarla. Uygun ilk kesinleşen rezervasyonu yap.”
 - **Etkinliğe yetişecek alternatif bilet.** “Saat 09.00’dan önce varan ve 150 €’yu aşmayan bir tren bileti al. Uygun seçeneklerden ödemeye ilk hazır olanı tamamla.”
 
-Bunlar hedef kullanım senaryoları. eSIM provasında 9 test USDC tavanında Hızlı Hat bütçeyi aşar ve Ekonomik Hat uygun kalır. [Demo karar ve kurtarma akışı](../docs/plans/02-oldubitti-purchase-engine.md)
+Bunlar hedef kullanım senaryoları. eSIM örneğinde 9 test USDC tavanında Hızlı Hat bütçeyi aşar ve Ekonomik Hat uygun kalır. [Demo karar ve kurtarma akışı](../docs/plans/02-oldubitti-purchase-engine.md)
 
 </details>
 
@@ -60,13 +60,13 @@ flowchart TD
     Seller -->|"Ödeme doğrulandıktan sonra"| Code["Test eSIM kodu"]
 ```
 
-| Aşama | Kişisel kasa provasında gerçekleşen |
+| Aşama | Fuji işlem kaydı |
 | --- | --- |
 | Kasa fonlama | **20,00 test USDC** · [x402 fonlama işlemi](https://build.avax.network/explorer/fuji/c-chain/tx/0x49cd45cb789feec2418c97726917e9895c01e8a3e5ad92783b504d893f7abbdc) |
-| Son provanın görev rezervasyonu | **10,00 test USDC** · [Fuji rezervasyonu](https://build.avax.network/explorer/fuji/c-chain/tx/0xdbf8d5889fb29dbae5189b902e544aa8ff9737558344df30d988018947d3fb50) |
-| Son provanın tek ödemesi | **9,00 satıcı + 0,50 platform** · [Fuji ödeme makbuzu](https://build.avax.network/explorer/fuji/c-chain/tx/0x0652720f098f832737b11be33f270fd062dea288cf21c46d13af3df93092a0e5) |
+| Görev rezervasyonu | **10,00 test USDC** · [Fuji rezervasyonu](https://build.avax.network/explorer/fuji/c-chain/tx/0xdbf8d5889fb29dbae5189b902e544aa8ff9737558344df30d988018947d3fb50) |
+| Tek ödeme | **9,00 satıcı + 0,50 platform** · [Fuji ödeme makbuzu](https://build.avax.network/explorer/fuji/c-chain/tx/0x0652720f098f832737b11be33f270fd062dea288cf21c46d13af3df93092a0e5) |
 
-x402, kasanın önceden fonlanmasını sağladı. eSIM ödemesi ise kasanın Fuji işlemiyle yapıldı. Uçtan uca provada Grok Bot isteği başlattı, sahibin Mac’indeki tek siparişlik imzalayıcı kasayla ve satıcılarla işlem yaptı. [Kasa kaynak kodu](../contracts/src/OldubittiVault.sol) · [Kişisel kasa kurulum ve ödeme kaydı](../live-demo/personal-vault-grok-esim.md)
+x402, kasanın önceden fonlanmasını sağladı. eSIM ödemesi ise kasanın Fuji işlemiyle yapıldı. Grok Bot siparişi başlattı. Kasa sahibinin Mac’indeki tek siparişlik imzalayıcı, kasayla ve satıcılarla işlem yaptı. [Kasa kaynak kodu](../contracts/src/OldubittiVault.sol) · [Kişisel kasa kurulum ve ödeme kaydı](../live-demo/personal-vault-grok-esim.md)
 
 </details>
 
@@ -75,12 +75,12 @@ x402, kasanın önceden fonlanmasını sağladı. eSIM ödemesi ise kasanın Fuj
 
 | Ölçüm | Sonuç | Başlangıç ve bitiş |
 | --- | ---: | --- |
-| Son tek komutlu kişisel kasa provası | **~27 sn** | Komut mesajından test teslimini bildiren yanıta |
-| Önceki kişisel kasa provası | **~47 sn** | Komut mesajından test kodunu içeren yanıta |
-| Önceki kişisel kasa provası, imzalayıcı süresi | **16,672 sn** | Yetkilendirilmiş sipariş isteğinin Mac’e ulaşmasından satıcının test kodunun alınmasına |
-| Ayrı, paylaşımlı kasa provası | **11,543 sn** | Sunucuda görevin oluşturulmasından teslimatın kaydedilmesine |
+| Tek komutlu kişisel kasa demosu | **~27 sn** | Komut mesajından test teslimini bildiren yanıta |
+| Önceki kişisel kasa siparişi | **~47 sn** | Komut mesajından test kodunu içeren yanıta |
+| Önceki kişisel kasa siparişi, imzalayıcı süresi | **16,672 sn** | Yetkilendirilmiş sipariş isteğinin Mac’e ulaşmasından satıcının test kodunun alınmasına |
+| Paylaşımlı kasa siparişi | **11,543 sn** | Sunucuda görevin oluşturulmasından teslimatın kaydedilmesine |
 
-Kasalar ve izinler ölçümden önce hazırlandı. Sohbet süreleri mesaj zaman damgalarına dayanıyor. Bunlar komuttan teslim mesajına kadar geçen prova süreleri. Checkout’a ilk ulaşana göre seçim ve elle satın alma karşılaştırması pilotta ölçülecek. [Kişisel kasa zaman çizelgesi](../live-demo/personal-vault-grok-esim.md#timing) · [Paylaşımlı kasa provası](fuji-rehearsal-evidence.md)
+Kasalar ve izinler ölçümden önce hazırlandı. Sohbet süreleri mesaj zaman damgalarına dayanıyor. İmzalayıcı ve sunucu süreleri tabloda ayrı gösteriliyor. Checkout’a ilk ulaşana göre seçim ve elle satın alma karşılaştırması pilotta ölçülecek. [Kişisel kasa zaman çizelgesi](../live-demo/personal-vault-grok-esim.md#timing) · [Paylaşımlı kasa işlem kaydı](fuji-rehearsal-evidence.md)
 
 Satıcı açıkça reddederse motor aynı görevde sıradaki uygun teklifi dener. Satıcıdan yanıt gelmezse önce o siparişin durumunu sorgular ve durum belirsiz kaldığı sürece ikinci satıcıya sipariş açmaz. Yerel Anvil testinde, ilk satıcının kabul yanıtı kaybolduğunda aynı sipariş **5/5** denemede tamamlandı. Durumun belirsiz kaldığı diğer **5** denemede ikinci satıcıya sipariş açılmadı ve ödeme çıkmadı. [Yerel hata senaryoları ve sonuçları](../live-demo/README.md#local-rehearsal--3-december-2026)
 
