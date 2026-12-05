@@ -8,6 +8,8 @@
 
 Vizyonumuz, insanların günlük işlerini kişisel AI agent’larına tek cümleyle tarif edebilmesi. Kullanıcı sonucu ve sınırları belirler. Agent, uygulamalar ve satıcılar arasındaki adımları onun adına yürütür. Oldubitti bu vizyonun satın alma tarafını kuruyor. **Agent talimatı alır, Oldubitti uygun teklifleri karşılaştırır ve kullanıcının verdiği yetkiyle siparişi tamamlar.**
 
+Bu arayüzü **Grok Bot, Meta Muse, Dots veya Hermes Agent** gibi kişisel agent’larla düşünün. Bir sohbet açıp “Almanya’ya indiğimde internete ihtiyacım var” diyorsunuz. Canlı demoda bu isteği Grok Bot’a vereceğim.
+
 Salesforce’un Kasım 2026’da dört ülkede 2.500’den fazla alışveriş yapan kişiyle yaptığı ankette, kişisel AI agent kullananların **%19’u** agent’ını siparişi tamamlama adımında kullandığını söyledi. [Salesforce tüketici araştırması](https://www.salesforce.com/news/stories/ai-first-holiday/)
 
 <details>
