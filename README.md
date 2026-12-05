@@ -1,6 +1,6 @@
 # oldubitti
 
-give your personal agent a budget and a deadline. oldubitti compares sellers, selects the fastest eligible offer and pays for one order in USDC on Avalanche.
+give your personal agent a budget and a deadline. oldubitti compares sellers and completes one order with USDC on Avalanche.
 
 [01 home](https://oldubitti.solodot.io/) · [02 try the demo](https://oldubitti.solodot.io/#demo) · [03 connect your agent](https://oldubitti.solodot.io/connect) · [04 sell with oldubitti](https://oldubitti.solodot.io/sell) · [05 docs](https://oldubitti.solodot.io/docs) · [06 github](https://github.com/ozgureyilmaz/oldubitti)
 
@@ -10,7 +10,7 @@ give your personal agent a budget and a deadline. oldubitti compares sellers, se
 |---|---|
 | **Event** | DeFi Hackathon · 4Vision × Team1 Türkiye · 2–5 Dec 2026 · Arkhaus İstanbul |
 | **Challenge / track** | Payments & Stablecoins |
-| **Short description** | Oldubitti lets personal AI agents complete urgent purchases by choosing the fastest eligible delivery within budget and paying in USDC on Avalanche. |
+| **Short description** | Oldubitti helps personal AI agents complete urgent purchases within a budget and deadline, with one USDC payment per order on Avalanche. |
 | **Repository** | https://github.com/ozgureyilmaz/oldubitti |
 | **Live demo** | [Buyer](https://oldubitti.solodot.io/) · [Hızlı Hat](https://hizli-hat.solodot.workers.dev/) · [Ekonomik Hat](https://ekonomik-hat.solodot.workers.dev/) |
 | **Demo video** | Pending recording |
@@ -77,11 +77,15 @@ N/A. The target is Fuji C-Chain.
 
 ## 5. Problem
 
-A traveler who needs mobile data before boarding can ask a personal AI agent for recommendations and still have to compare delivery estimates, open a storefront and complete checkout. Card entry and additional verification can add steps. If the seller stops responding, restarting the purchase can waste time or result in two orders. Our first proposed user needs seven days of data in Germany and has a firm spending limit. Traveler interviews are pending.
+A traveler who needs mobile data before boarding can ask a personal AI agent for recommendations and still have to compare delivery estimates, open a storefront and complete checkout. Card entry and additional verification can add steps. If the seller stops responding, restarting the purchase can waste time or result in two orders. Our first proposed user needs seven days of data in Germany and has a firm spending limit. Traveler interviews are pending. Other time-sensitive uses to explore include reserving a late-check-in hotel after a flight cancellation, booking a station pickup after the last train is cancelled, and buying a replacement train ticket before a morning meeting.
 
 MPP and x402 give agents a way to make payments programmatically. For a time-sensitive purchase, the full workflow also includes finding the right offer, honoring the buyer's spending authority and getting the delivery back to the user. [MPP overview](https://stripe.com/blog/machine-payments-protocol) · [x402 payment flow](https://docs.cdp.coinbase.com/x402/core-concepts/how-it-works)
 
 ## 6. Solution
+
+**Target checkout flow.** Prepare checkout in parallel across sellers. The first checkout-ready offer that meets the buyer’s requirements, budget and deadline advances to one payment. [Checkout flow in the pitch](presentation/demo-video.md)
+
+**Current Fuji demo.**
 
 1. Prepare a buyer-specific vault. The rehearsal starts with 20 test USDC funded via x402, two approved sellers and an expiring agent grant capped at 10 per task and 20 overall.
 2. Request at least 5 GB for seven days. After reserving the budget, the engine requests signed quotes in parallel and selects the eligible offer with the shortest estimated delivery time. It uses total price to break ties.
@@ -93,8 +97,8 @@ MPP and x402 give agents a way to make payments programmatically. For a time-sen
 
 ### 60-second walkthrough
 
-1. **Compare at 10 test USDC.** Open the Germany 5 GB, seven-day eSIM demo and select **Compare offers**. Hızlı Hat costs 9.50 including fees and estimates 3 seconds. Ekonomik Hat costs 8.50 and estimates 8 seconds. Both qualify, so Hızlı Hat wins on speed. [Open the buyer demo](https://oldubitti.solodot.io/?preset=esim#demo)
-2. **Lower the budget to 9.** Change **Budget limit** (under **Edit request** if collapsed) and compare again. Hızlı Hat exceeds the cap. Ekonomik Hat becomes the fastest eligible seller. These two comparisons use simulated offers and spend no funds.
+1. **Compare at 10 test USDC.** Open the Germany 5 GB, seven-day eSIM demo and select **Compare offers**. Hızlı Hat costs 9.50 including fees and estimates 3 seconds. Ekonomik Hat costs 8.50 and estimates 8 seconds. Both qualify. The demo advances Hızlı Hat to checkout based on its shorter estimated delivery time. [Open the buyer demo](https://oldubitti.solodot.io/?preset=esim#demo)
+2. **Lower the budget to 9.** Change **Budget limit** (under **Edit request** if collapsed) and compare again. Hızlı Hat exceeds the cap. Ekonomik Hat remains eligible. These two comparisons use simulated offers and spend no funds.
 3. **Inspect the personal-vault receipt.** In one prefunded rehearsal, about 27 seconds elapsed from the buyer’s instruction to Grok Bot’s simulated delivery message. The signer reserved 10 test USDC. The same task settled once, paying 9.00 to Hızlı Hat and 0.50 to the platform. [Fuji settlement](https://build.avax.network/explorer/fuji/c-chain/tx/0x0652720f098f832737b11be33f270fd062dea288cf21c46d13af3df93092a0e5) · [Reservation](https://build.avax.network/explorer/fuji/c-chain/tx/0xdbf8d5889fb29dbae5189b902e544aa8ff9737558344df30d988018947d3fb50) · [Order and timing record](live-demo/README.md#personal-vault-single-command-run--4-december-2026)
 
 For an independent account, open **Set up spending** with a Fuji browser wallet. Create or reopen a vault, fund it with test USDC, and set the agent, seller, budget and expiry limits. [Personal vault](https://oldubitti.solodot.io/spending) · [Personal agent integration](apps/buyer/public/agents/personal-spending.md)
@@ -248,6 +252,7 @@ The hosted rehearsal uses one funded vault, a time-limited grant and one purchas
 | Jury question | Answer |
 |---|---|
 | What runs on Fuji? | Vault creation, funding, authorization, reservation and settlement. The two eSIM stores simulate inventory and delivery. |
+| How is a seller chosen? | The Fuji demo compares signed quotes in parallel and advances one offer using estimated delivery. The target flow will pick the first eligible offer to reach checkout readiness. |
 | What happens if a seller reply is lost? | The engine checks the first order. Another seller can be tried after a definitive rejection or cancellation. The vault allows one payment per task. |
 | Who uses this first? | An international traveler who needs mobile data before departure and currently compares and checks out at individual stores. |
 | Why Avalanche? | The seller uses the Fuji C-Chain receipt to verify settlement before delivery. Confirmation time is part of the buyer’s wait. |

@@ -16,6 +16,7 @@
 |---|---|
 | İlk kullanıcı kim? | Uçuş öncesi mobil veri almak isteyen bir yolcuyla başlıyoruz. Şu anda paket, veri miktarı, süre ve fiyatı ayrı mağazalarda karşılaştırıp ödemeyi kendi yapıyor. İlk gerçek yolcu pilotuyla süreyi ölçmek istiyoruz. |
 | Avalanche neden önemli? | Satıcı, teslimatı başlatmadan önce Fuji C-Chain’de tam ödemeyi ve kendi payını doğruluyor. Hızlı kesinleşme, ödeme ile teslim arasındaki beklemeyi azaltan parça. Uçtan uca süre teklif ve teslimatı da içeriyor. |
+| Satıcıyı neye göre seçiyorsunuz? | Hedef akışta iki satıcı checkout’a paralel hazırlanıyor. Koşullara uyan ilk hazır teklif ödemeye ilerliyor. Fuji demosunda paralel teklifler teslim tahminine göre sıralandı ve tek sipariş ödendi. |
 | Ödeme gerçek mi? | Fuji test ağında fonlama, harcama yetkisi, rezervasyon ve ödeme gerçek zincir işlemleri. İki mağazanın envanteri ve teslim ettiği eSIM kodu simüle. |
 | Ajan fazla harcarsa veya satıcı yanıt vermezse? | Kasa görev başına ve toplam harcamayı, süreyi ve satıcı listesini uyguluyor. Yanıt belirsizse motor önce özgün siparişi kontrol ediyor. Sözleşme aynı görevi bir kez ödeyebiliyor. |
 | Kullanıcı neyi kontrol ediyor? | Kişisel kasanın sahibi fonlamayı ve sınırlı yetkiyi kendi cüzdanında onaylıyor. Yetkiyi iptal edebiliyor ve kullanılabilir bakiyeyi çekebiliyor. |

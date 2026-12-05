@@ -2,6 +2,12 @@
 
 **Goal.** Turn one user instruction into one recoverable order. Inputs are the vault ABI, grant, seller endpoints, signed quotes, and a stable request ID generated once per user purchase intent. Preserve the same ID across retries. A user can explicitly start a new task.
 
+## Target checkout flow
+
+Prepare checkout in parallel with eligible sellers. An option is checkout-ready when it can complete the request within the approved budget and delivery deadline. Advance the first eligible checkout-ready option to a single order and settlement. Checkout preparation must not create independent paid orders.
+
+The implementation and demo below request signed quotes in parallel, rank eligible offers by estimated delivery time, and reserve one seller order at a time. Record checkout readiness separately when testing the target flow.
+
 ## Build steps
 
 1. Persist the task before external calls. Scope the request ID to the buyer session and enforce uniqueness. Store requirements, deadline, spending cap, seller attempts, chain transaction hashes and delivery status in PostgreSQL. Use atomic state transitions and a resumable worker so two browser tabs or worker retries cannot start two active seller attempts.

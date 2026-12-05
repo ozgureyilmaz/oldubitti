@@ -3,7 +3,7 @@
   "event": "defi-hackathon-2026-12",
   "project": {
     "name": "Oldubitti",
-    "oneLiner": "Oldubitti lets personal AI agents complete urgent purchases by choosing the fastest eligible delivery within budget and paying in USDC on Avalanche.",
+    "oneLiner": "Oldubitti helps personal AI agents complete urgent purchases within a budget and deadline, with one USDC payment per order on Avalanche.",
     "tracks": [
       "payments"
     ]
