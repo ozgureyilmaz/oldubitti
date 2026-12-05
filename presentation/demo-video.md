@@ -1,61 +1,47 @@
 # Oldubitti
 
-**Kişisel AI agent’ına neye ihtiyacın olduğunu, ne zamana kadar gerektiğini ve bütçeni söyle. Oldubitti, koşullara uyan en hızlı teklifi seçer, verdiğin yetkiyle tek siparişi tamamlar ve makbuzu getirir.**
+**Kişisel ajanına neye ihtiyacın olduğunu, ne zamana kadar gerektiğini ve bütçeni söyle. Oldubitti satın alma adımlarını yürütür, tek siparişi tamamlar ve makbuzu getirir.**
 
 Özgür Eryılmaz · 4Vision × Team1 Türkiye DeFi Hackathon
 
-## Personal AI agents are the next interface
+## 00:00–00:25 · Sorun
 
-Vizyonumuz, insanların günlük işlerini kişisel AI agent’larına tek cümleyle tarif edebilmesi. Kullanıcı sonucu ve sınırları belirler. Agent, uygulamalar ve satıcılar arasındaki adımları onun adına yürütür. Oldubitti bu vizyonun satın alma tarafını kuruyor. **Agent talimatı alır, Oldubitti uygun teklifleri karşılaştırır ve kullanıcının verdiği yetkiyle siparişi tamamlar.**
+Uçağa binmeden önce Almanya’da mobil internete ihtiyacım var. Ajanım paket öneriyor, ama fiyatı, teslim süresini ve ödemeyi hâlâ mağaza mağaza takip etmem gerekiyor. Oldubitti’ye ihtiyacımı, bütçemi ve son saatimi tek mesajda veriyorum.
 
-Salesforce’un Kasım 2026’da dört ülkede 2.500’den fazla alışveriş yapan kişiyle yaptığı ankette, katılımcıların **%31’i** kişisel bir AI agent denediğini söyledi. Kişisel agent kullananların **%28’i** ona günde birden çok kez görev veriyor. [Salesforce tüketici araştırması](https://www.salesforce.com/news/stories/ai-first-holiday/)
+## 00:25–00:55 · Checkout’a ilk kim ulaşıyor?
 
-<details>
-<summary><strong>Günlük kullanımdan satın almaya</strong></summary>
-
-- **%25’in üzerinde** · Meta, 2026 üçüncü çeyrek görüşmesinde Muse’un haftalık aktif kullanıcıları arasında alışveriş özelliğinin kullanım oranını açıkladı. [Meta çeyrek sonuçları görüşmesi, s. 8](https://s21.q4cdn.com/399680738/files/content_files/META-Q3-2026-Earnings-Call-Transcript.pdf#page=8)
-- **%19** · Salesforce anketindeki kişisel agent kullanıcıları arasında agent’ını siparişi tamamlama adımında kullandığını söyleyenlerin oranı. [Salesforce tüketici araştırması](https://www.salesforce.com/news/stories/ai-first-holiday/)
-
-</details>
-
-## Canlı demo
-
-Uçağa binmeden önce Almanya’da kullanabileceğim bir eSIM lazım. Paketi, bütçeyi ve önceliğimi tek mesajda veriyorum.
-
-> OlduBitti’yi kullanarak Almanya için 7 günlük, en az 5 GB’lık bir eSIM al. Tüm ücretler dahil 10 test USDC’yi geçme. Uygun seçeneklerden en hızlısını seç ve makbuzu göster.
-
-**[eSIM demosunu aç ↗](https://oldubitti.solodot.io/?preset=esim#demo)**
-
-Ödeme ve harcama limiti Avalanche Fuji test ağında çalışıyor. İki satıcının teklifleri ve eSIM teslimatı simülasyon.
-
-## Demoda neye bakıyoruz?
-
-| Teklif | Ücretler dahil toplam | Simüle teslim tahmini | 10 test USDC bütçesinde |
-| --- | ---: | ---: | --- |
-| **Hızlı Hat** | **9,50 test USDC** | **3 sn** | **Seçilen teklif** |
-| Ekonomik Hat | 8,50 test USDC | 8 sn | Uygun |
-
-Son tek komutlu kişisel kasa provasında, talimattan Grok Bot’un test eSIM teslimini bildirdiği mesaja **yaklaşık 27 saniye** geçti. Fuji’de **9,50 test USDC** ödendi. Satıcı **9,00**, platform **0,50** aldı. Ölçüm 4 Aralık’taki bir provaya ait. [Prova kaydı](../live-demo/README.md#personal-vault-single-command-run--4-december-2026) · [Fuji ödeme makbuzu](https://build.avax.network/explorer/fuji/c-chain/tx/0x0652720f098f832737b11be33f270fd062dea288cf21c46d13af3df93092a0e5)
-
-<details>
-<summary><strong>Bir bütçe ve bir son tarih, teklifi nasıl değiştiriyor?</strong></summary>
-
-Bugün bir yolcu ülkeyi, veri miktarını, paket süresini ve toplam fiyatı kontrol edip ödemeyi kendi tamamlıyor. Oldubitti bu işi tek talimatta topluyor. Teslim süresi acil olduğunda hız, bütçe içinde bir seçim kriteri oluyor. Örneğin 5 dakikası ve 20 USDC bütçesi olan bir alıcı için, 12 USDC’ye 30 dakikada gelen teklif elenir ve 16 USDC’ye 2 dakikada gelen teklif seçilir. Bunlar yöntemi anlatan örnek teklifler.
+**Hedef akış** · Ajan iki satıcıda checkout hazırlığını paralel başlatır. Paketin, toplam tutarın ve varsa son teslim saatinin uygunluğunu kontrol eder. **Checkout’a ilk ulaşan uygun teklif** ödemeye ilerler. Fuji’de tek sipariş için tek ödeme yapılır.
 
 ```mermaid
 flowchart TD
-    Buyer["Yolcu kişisel agent’ına söyler<br/>İhtiyaç · Bütçe · Son tarih"] --> Task["Oldubitti bir görev açar ve bütçeyi ayırır"]
-    Task --> A["Hızlı Hat"]
-    Task --> B["Ekonomik Hat"]
-    A --> Select["Koşullara uyan en hızlı teklif"]
-    B --> Select
-    Select --> Pay["Fuji: tek ödeme"]
-    Pay --> Delivery["Test eSIM kodu ve makbuz"]
+    Request["Tek talimat<br/>İhtiyaç · bütçe · son tarih"] --> Start["Checkout hazırlığı paralel başlar"]
+    Start --> A["Hızlı Hat"]
+    Start --> B["Ekonomik Hat"]
+    A --> Ready["Checkout’a ilk ulaşan uygun teklif"]
+    B --> Ready
+    Ready --> Pay["Fuji’de tek ödeme"]
+    Pay --> Result["Teslimat ve makbuz"]
 ```
 
-Teklifler paralel istenir. Ülke, veri miktarı, geçerlilik süresi, bütçe ve varsa teslim son tarihi kontrol edilir. Aynı teslimat tahmininde toplam fiyat düşük olan teklif öne geçer. **9 test USDC** sınırında Hızlı Hat elenir ve Ekonomik Hat uygun kalır. [Karar ve kurtarma akışı](../docs/plans/02-oldubitti-purchase-engine.md)
+## 00:55–01:25 · Canlı demo ve makbuz
 
-İlk örnek seyahat eSIM’i. Bu gece bir oda, toplantıdan önce bir adaptör veya iş tesliminden önce işlem gücü de bütçe ile teslim süresinin birlikte önemli olduğu kullanım alanları.
+> Oldubitti ile Almanya için 7 günlük, en az 5 GB’lık bir eSIM al. Tüm ücretler dahil 10 test USDC’yi geçme ve makbuzu göster.
+
+| Satıcı | Toplam | Simüle teslim tahmini | Provada sonuç |
+| --- | ---: | ---: | --- |
+| Hızlı Hat | 9,50 test USDC | 3 sn | **Checkout’a ilerleyen teklif** |
+| Ekonomik Hat | 8,50 test USDC | 8 sn | Bütçeye uygun |
+
+Son provada iki teklif paralel alındı. Hızlı Hat, daha kısa teslim tahminiyle checkout’a ilerledi. Grok Bot **yaklaşık 27 saniye** sonra test eSIM teslimini bildirdi. Fuji’de **9,00 test USDC** satıcıya ve **0,50** platforma gitti. Teklifler ve eSIM teslimatı simüle. [Canlı demo ↗](https://oldubitti.solodot.io/?preset=esim#demo) · [Prova kaydı](../live-demo/README.md#personal-vault-single-command-run--4-december-2026) · [Fuji makbuzu](https://build.avax.network/explorer/fuji/c-chain/tx/0x0652720f098f832737b11be33f270fd062dea288cf21c46d13af3df93092a0e5)
+
+<details>
+<summary><strong>eSIM dışında nerede işe yarar?</strong></summary>
+
+- **Uçuş iptalinden sonra otel rezervasyonu.** “Bu gece havalimanına 20 dakika mesafede, gece girişine izin veren ve 120 € altında bir oda bul. Rezervasyon onayı hazır olur olmaz tek oda ayırt.”
+- **Son tren iptal olunca transfer.** “20 dakika içinde istasyondan alabilecek, 40 €’yu aşmayan bir araç ayarla. Uygun ilk kesinleşen rezervasyonu yap.”
+- **Etkinliğe yetişecek alternatif bilet.** “Saat 09.00’dan önce varan ve 150 €’yu aşmayan bir tren bileti al. Uygun seçeneklerden ödemeye ilk hazır olanı tamamla.”
+
+Bunlar hedef kullanım senaryoları. eSIM provasında 9 test USDC tavanında Hızlı Hat bütçeyi aşar ve Ekonomik Hat uygun kalır. [Demo karar ve kurtarma akışı](../docs/plans/02-oldubitti-purchase-engine.md)
 
 </details>
 
@@ -94,7 +80,7 @@ x402, kasanın önceden fonlanmasını sağladı. eSIM ödemesi ise kasanın Fuj
 | Önceki kişisel kasa provası, imzalayıcı süresi | **16,672 sn** | Yetkilendirilmiş sipariş isteğinin Mac’e ulaşmasından satıcının test kodunun alınmasına |
 | Ayrı, paylaşımlı kasa provası | **11,543 sn** | Sunucuda görevin oluşturulmasından teslimatın kaydedilmesine |
 
-Kasalar ve izinler ölçümden önce hazırlandı. Sohbet süreleri mesaj zaman damgalarına dayanıyor. Elle satın alma karşılaştırması pilotta ölçülecek. [Kişisel kasa zaman çizelgesi](../live-demo/personal-vault-grok-esim.md#timing) · [Paylaşımlı kasa provası](fuji-rehearsal-evidence.md)
+Kasalar ve izinler ölçümden önce hazırlandı. Sohbet süreleri mesaj zaman damgalarına dayanıyor. Bunlar komuttan teslim mesajına kadar geçen prova süreleri. Checkout’a ilk ulaşana göre seçim ve elle satın alma karşılaştırması pilotta ölçülecek. [Kişisel kasa zaman çizelgesi](../live-demo/personal-vault-grok-esim.md#timing) · [Paylaşımlı kasa provası](fuji-rehearsal-evidence.md)
 
 Satıcı açıkça reddederse motor aynı görevde sıradaki uygun teklifi dener. Satıcıdan yanıt gelmezse önce o siparişin durumunu sorgular ve durum belirsiz kaldığı sürece ikinci satıcıya sipariş açmaz. Yerel Anvil testinde, ilk satıcının kabul yanıtı kaybolduğunda aynı sipariş **5/5** denemede tamamlandı. Durumun belirsiz kaldığı diğer **5** denemede ikinci satıcıya sipariş açılmadı ve ödeme çıkmadı. [Yerel hata senaryoları ve sonuçları](../live-demo/README.md#local-rehearsal--3-december-2026)
 
