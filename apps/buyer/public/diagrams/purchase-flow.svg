@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="196" viewBox="0 0 500 196" role="img" aria-labelledby="title desc">
+  <title id="title">Target checkout flow</title>
+  <desc id="desc">Prepare checkout across sellers in parallel. Take the first checkout-ready offer that meets the requirements, budget and deadline, then settle one order on Avalanche Fuji.</desc>
+  <g fill="none" stroke-width="1.5" stroke-linecap="round">
+    <path d="M70 98C135 98 167 54 249 54M70 98C135 98 167 142 249 142" stroke="#16181b"/>
+    <path d="M249 54C322 54 357 98 430 98M249 142C322 142 357 98 430 98" stroke="#1a73f2" stroke-dasharray="1 5"/>
+  </g>
+  <circle cx="70" cy="98" r="5.5" fill="#16181b"/>
+  <g fill="#fff" stroke="#16181b" stroke-width="1.5">
+    <circle cx="249" cy="54" r="4.5"/>
+    <circle cx="249" cy="142" r="4.5"/>
+  </g>
+  <circle cx="430" cy="98" r="8" fill="#f0f6ff" stroke="#1a73f2" stroke-width="1.7"/>
+  <g font-family="Helvetica Neue, Arial, sans-serif" text-anchor="middle" font-size="19" fill="#16181b">
+    <text x="70" y="130">Agent</text>
+    <text x="249" y="37">Seller A checkout</text>
+    <text x="249" y="171">Seller B checkout</text>
+    <text x="430" y="130" fill="#175cc4">One Fuji order</text>
+  </g>
+  <g font-family="Helvetica Neue, Arial, sans-serif" text-anchor="middle" font-size="14" fill="#545c68">
+    <text x="70" y="150">Budget + deadline</text>
+    <text x="430" y="150">First eligible checkout</text>
+  </g>
+</svg>

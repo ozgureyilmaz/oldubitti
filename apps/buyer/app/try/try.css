@@ -1,0 +1,66 @@
+.try-shell .demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  padding-block: var(--section-space);
+  border-top: 0;
+}
+
+.try-shell .demo .intro { padding: 0; }
+.try-shell .demo-body { min-width: 0; }
+.try-shell .demo-item { margin-top: 15px; font-size: 18px; }
+.try-shell .demo-terms { margin-top: 3px; color: var(--sub); font-size: 15px; }
+
+.budget-controls { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px; }
+.budget-controls label { font-size: 15px; }
+.budget-controls input { display: block; max-width: 140px; margin-top: 6px; min-height: 44px; }
+.try-shell .budget-controls .quote-action { min-width: 0; }
+
+.quote-decision:not(:empty) {
+  margin-top: 20px;
+  border-left: 2px solid var(--accent);
+  padding: 3px 0 4px 14px;
+}
+.quote-decision > span { color: var(--action); font-size: 14px; }
+.quote-decision strong { display: block; font-size: clamp(24px, 3.5vw, 33px); letter-spacing: -.04em; }
+.quote-decision p { font-size: 15px; color: var(--sub); }
+.quote-decision .selection-reason { margin-top: 5px; color: var(--ink); }
+.quote-decision .order-summary-status { color: var(--action); }
+.quote-decision .order-summary-link { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; color: var(--action); }
+#delivery-and-receipt { scroll-margin-top: 16px; }
+.try-shell .result .section-header p { font-size: 14px; }
+
+.try-shell .agent-prompt {
+  padding: 0;
+  border: 0;
+}
+
+.try-shell .agent-prompt blockquote { max-width: 50ch; margin-block: 7px 11px; padding-left: 12px; border-left: 2px solid #adc7e8; }
+.try-shell .agent-prompt .text-button { color: var(--action); }
+.try-shell .compare-hint { margin-top: 16px; }
+.try-shell .offer-comparison th,
+.try-shell .offer-comparison td { border-color: var(--line); }
+.try-shell .offer-comparison a { color: var(--action); }
+
+.try-shell .primary,
+.try-shell input,
+.try-shell select,
+.try-shell textarea {
+  border-color: #bbcde8;
+  border-radius: 8px;
+}
+
+.try-shell .primary { margin-left: 0; }
+.try-shell .primary:hover:not(:disabled) { background: var(--blue-surface); }
+
+@media (min-width: 620px) {
+  .try-shell .demo {
+    grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr);
+    align-items: start;
+    gap: var(--column-gap);
+  }
+}
+
+@media (max-width: 380px) {
+  .try-shell .field-title { flex-wrap: wrap; gap: 4px; }
+}

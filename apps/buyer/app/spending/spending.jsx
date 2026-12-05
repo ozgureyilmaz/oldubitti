@@ -319,7 +319,10 @@ export default function Spending() {
       <h2 id="wallet-title">wallet</h2>
       {owner && <p className="wallet-value"><code>{owner}</code></p>}
       <div className="spending-actions">
-        {wallets.length===0 && <p>open this page in a browser with an ethereum wallet.</p>}
+        {wallets.length===0 && <div className="wallet-fallback">
+          <p>Open this page in a browser with an Ethereum wallet to set up spending.</p>
+          <a className="connect-action" href="/try">try the demo without a wallet →</a>
+        </div>}
         {wallets.filter(entry=>!owner || entry.provider!==provider).map((entry,index)=>
           <button key={index} type="button" disabled={!!busy} onClick={()=>run("connect",()=>connect(entry))}>connect {entry.name}</button>
         )}

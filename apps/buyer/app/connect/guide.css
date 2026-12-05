@@ -21,3 +21,34 @@
 .connect-result a { display: inline-block; margin-top: 10px; font-size: 14px; }
 .connect-more { margin: 0; padding: 12px 0 20px; }
 .connect-more .source-links { flex-wrap: wrap; font-size: 14px; }
+
+.product-shell .connect-picker .client-switch {
+  gap: 0 13px;
+  align-items: stretch;
+  margin: 9px 0 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.product-shell .client-switch button {
+  min-height: 42px;
+  margin: 0 0 -1px;
+  padding: 7px 2px;
+  color: var(--sub);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+}
+
+.product-shell .client-switch button:hover,
+.product-shell .client-switch button[aria-pressed=true] { color: var(--action); }
+.product-shell .client-switch button[aria-pressed=true] { border-color: var(--accent); }
+
+.product-shell .connect-copy blockquote,
+.product-shell .connect-url {
+  max-width: none;
+  margin-block: 12px;
+  padding: 8px 0 8px 14px;
+  border-color: #adc7e8;
+}
+
+.product-shell .connect-copy blockquote { line-height: 1.55; }

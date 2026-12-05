@@ -1,0 +1,10 @@
+%% Detailed flow. The homepage uses a compact illustration in public/diagrams/fuji-settlement.svg.
+flowchart TD
+    accTitle: Verified settlement in the single-command Fuji rehearsal
+    accDescr: The vault reserved 10.00 test USDC, settled 9.50 in one transaction and released 0.50 to the vault.
+    A("10.00 reserved") --> B("9.50 settled")
+    A --> C("0.50 released")
+    B --> D("9.00 to Hızlı Hat")
+    B --> E("0.50 platform fee")
+    classDef accent fill:#f3f7fe,stroke:#8eb6eb,color:#14213a;
+    class A,B accent;

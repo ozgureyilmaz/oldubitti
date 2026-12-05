@@ -1,6 +1,6 @@
 const sections = [
-  ["01", "home", "home", "/#home"],
-  ["02", "demo", "try the demo", "/#demo"],
+  ["01", "home", "home", "/home"],
+  ["02", "demo", "try the demo", "/try"],
   ["03", "connect", "connect your agent", "/connect"],
   ["04", "sell", "sell with oldubitti", "/sell"],
   ["05", "docs", "docs", "/docs"],
@@ -14,7 +14,7 @@ export default function ProductNav({ active }) {
         <a
           key={key}
           href={href}
-          aria-current={active === key ? (key === "demo" ? "location" : "page") : undefined}
+          aria-current={active === key ? "page" : active === "spending" && key === "connect" ? "location" : undefined}
         >
           <span>{number}</span>{" "}{label}
         </a>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="234" viewBox="0 0 500 234" role="img" aria-labelledby="title desc">
+  <title id="title">Verified settlement in the single-command Fuji rehearsal</title>
+  <desc id="desc">The vault reserved 10.00 test USDC. One transaction settled 9.50, paying 9.00 to Hızlı Hat and 0.50 to the platform. The unused 0.50 was released back to the vault.</desc>
+  <g fill="none" stroke-width="1.5" stroke-linecap="round">
+    <path d="M74 117C126 117 151 84 243 84M74 117C190 117 297 169 417 169" stroke="#16181b"/>
+    <path d="M243 84C311 84 341 46 417 46M243 84C308 84 354 112 417 112" stroke="#1a73f2" stroke-dasharray="1 5"/>
+  </g>
+  <circle cx="74" cy="117" r="5.5" fill="#16181b"/>
+  <circle cx="243" cy="84" r="8" fill="#f0f6ff" stroke="#1a73f2" stroke-width="1.7"/>
+  <g fill="#fff" stroke="#1a73f2" stroke-width="1.5">
+    <circle cx="417" cy="46" r="4.5"/>
+    <circle cx="417" cy="112" r="4.5"/>
+  </g>
+  <circle cx="417" cy="169" r="4.5" fill="#fff" stroke="#16181b" stroke-width="1.5"/>
+  <g font-family="Helvetica Neue, Arial, sans-serif" text-anchor="middle" font-size="18" fill="#16181b">
+    <text x="74" y="147">10.00 reserved</text>
+    <text x="243" y="64" fill="#175cc4">9.50 settled</text>
+    <text x="417" y="28">9.00 to Hızlı Hat</text>
+    <text x="417" y="138">0.50 platform fee</text>
+    <text x="417" y="197">0.50 released</text>
+  </g>
+  <text x="74" y="167" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="14" fill="#545c68">test USDC</text>
+</svg>

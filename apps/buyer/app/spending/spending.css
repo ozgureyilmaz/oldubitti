@@ -1,21 +1,26 @@
-.spending-step h2 { font-size: 21px; line-height: 1.2; margin-bottom: 10px; }
+.spending .spending-step { padding-block: var(--section-space); }
+.spending-step h2 { font-size: clamp(25px, 3.8vw, 44px); line-height: 1.07; letter-spacing: -.048em; margin-bottom: 12px; }
 .spending-step p,.spending-status { font-size: 15px; margin-bottom: 8px; }
+.spending .wallet-fallback p { color: var(--sub); margin: 0 0 14px; }
+.spending .wallet-value { overflow-wrap: anywhere; }
+.spending .spending-step > * { min-width: 0; }
+.spending-step a:not(.connect-action), .spending-status a { color: var(--action); }
 .spending-step form { margin: 14px 0; }
 .spending-step label { display: block; font-size: 14px; }
 .spending-step label input { margin: 4px 0; }
 .spending-step button {
   padding: 8px 12px;
   min-height: 40px;
-  border-radius: 0;
-  border: 1px solid #171717;
+  border-radius: 6px;
+  border: 1px solid #b4c6db;
   background: white;
   font-weight: 400;
 }
-.spending-step button:hover:enabled { background: #f1f1f1; }
+.spending-step button:hover:enabled { background: var(--blue-surface); }
 .spending-actions { display: flex; gap: 8px 12px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
 .spending-muted { color: var(--sub); }
 .spending-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 6px 0; }
-.spending-step input { font-size: 16px; }
+.spending-step input { font-size: 16px; border-color: #b4c6db; border-radius: 6px; }
 .spending-step fieldset { padding: 8px 12px; border: 1px solid var(--line); margin: 8px 0; }
 .spending-step .seller-option { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0; }
 .seller-option input { width: auto; }
@@ -26,6 +31,12 @@
 .vault-values dd { min-width: 0; overflow-wrap: anywhere; }
 .spending-pending { margin: 10px 0; padding-left: 12px; border-left: 2px solid var(--accent); }
 .spending-status:empty { display: none; }
+@media (min-width: 620px) {
+  .spending section.spending-step { display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); column-gap: var(--column-gap); align-items: start; }
+  .spending section.spending-step > h2 { grid-column: 1; grid-row: 1; }
+  .spending section.spending-step > :not(h2) { grid-column: 2; }
+  .spending section.spending-step .spending-actions:first-of-type { margin-top: 0; }
+}
 @media (max-width: 480px) {
   .spending-grid { grid-template-columns: 1fr; gap: 4px; }
 }

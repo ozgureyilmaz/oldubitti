@@ -32,3 +32,68 @@
   font-size: 14px;
 }
 .product-guide .source-links span { color: var(--sub); }
+
+.product-shell.guide > .guide-row,
+.product-shell.guide > .connector-details {
+  padding-block: var(--section-space);
+}
+
+.product-shell .guide-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.product-shell .guide-row h2 {
+  margin: 0;
+  font-size: clamp(25px, 3.8vw, 44px);
+  line-height: 1.07;
+  letter-spacing: -.048em;
+  text-wrap: balance;
+}
+
+.product-shell .guide-content { min-width: 0; overflow-wrap: anywhere; }
+
+.product-shell.guide .guide-step p,
+.product-shell.guide .guide-methods {
+  color: var(--sub);
+  line-height: 1.55;
+}
+
+.product-shell.guide .guide-step a:not(.connect-action),
+.product-shell.guide .connector-details a,
+.product-shell.guide .connect-copy .text-button {
+  color: var(--action);
+  text-decoration-color: #a9c6f0;
+}
+
+.product-shell.guide .guide-code {
+  margin-block: 16px;
+  padding: 12px 16px;
+  border-inline-start-color: #a9c6f0;
+  background: var(--blue-surface);
+}
+
+.product-shell.guide .guide-methods li + li { margin-top: 10px; }
+.product-shell.guide .guide-methods strong { color: var(--ink); }
+.product-shell.guide .connector-details p { color: var(--sub); }
+
+.product-shell .reference-links {
+  display: grid;
+  gap: 0;
+}
+
+.product-shell .reference-links li { border-top: 1px solid var(--line); }
+.product-shell .reference-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+}
+
+@media (min-width: 620px) {
+  .product-shell .guide-row {
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    gap: var(--column-gap);
+    align-items: start;
+  }
+}

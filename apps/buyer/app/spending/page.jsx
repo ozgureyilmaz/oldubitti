@@ -10,7 +10,7 @@ export const metadata = {
 
 export default function SpendingPage() {
   return (
-    <main className="shell guide spending">
+    <main className="shell product-shell guide spending">
       <ProductNav active="spending" />
       <header className="intro guide-intro">
         <h1>set up spending<span>.</span></h1>
