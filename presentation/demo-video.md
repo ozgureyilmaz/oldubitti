@@ -119,4 +119,8 @@ Satıcı açıkça reddederse motor aynı görevde sıradaki uygun teklifi dener
 
 [Canlı eSIM teklifleri](https://oldubitti.solodot.io/?preset=esim#demo) · [Agent’ını bağla](https://oldubitti.solodot.io/connect) · [Satıcı olarak katıl](https://oldubitti.solodot.io/sell)
 
-Pilot için eSIM tedarikçileri ve kişisel agent geliştiricileriyle görüşmek istiyorum.
+**Grok Bot’a yapıştır**
+
+```text
+Almanya’ya uçuşum birazdan, inince internetsiz kalmak istemiyorum. OlduBitti’yi kullanarak Almanya’da 7 gün geçerli, en az 5 GB’lık bir eSIM al. Tüm ücretler dahil 10 test USDC’yi geçme. Bu bütçede en hızlı teslim edileni seç ve makbuzu göster.
+```
