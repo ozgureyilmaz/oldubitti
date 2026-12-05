@@ -14,7 +14,7 @@ give your personal agent a budget and a deadline. oldubitti compares sellers and
 | **Repository** | [Public GitHub repository](https://github.com/ozgureyilmaz/oldubitti) |
 | **Live demo** | [Buyer](https://oldubitti.solodot.io/) · [Hızlı Hat](https://hizli-hat.solodot.workers.dev/) · [Ekonomik Hat](https://ekonomik-hat.solodot.workers.dev/) |
 | **Demo video** | [Watch the 2:30 demo on YouTube](https://youtu.be/l7YuMI49M14) |
-| **Pitch deck** | N/A |
+| **Pitch deck** | [View the pitch deck (PDF)](presentation/oldubitti_demo_pitch.pdf) |
 | **Network** | OldubittiVault deployed on Avalanche Fuji (43113). Integration tests use a private Anvil node with the same chain ID. |
 | **L1 bonus claimed** | No |
 | **Tech stack** | Solidity, Foundry, OpenZeppelin, viem, Cloudflare Workers and Durable Objects, Node.js, SQLite, Next.js and React |
