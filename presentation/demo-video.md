@@ -8,13 +8,13 @@
 
 Vizyonumuz, insanların günlük işlerini kişisel AI agent’larına tek cümleyle tarif edebilmesi. Kullanıcı sonucu ve sınırları belirler. Agent, uygulamalar ve satıcılar arasındaki adımları onun adına yürütür. Oldubitti bu vizyonun satın alma tarafını kuruyor. **Agent talimatı alır, Oldubitti uygun teklifleri karşılaştırır ve kullanıcının verdiği yetkiyle siparişi tamamlar.**
 
-Salesforce’un Kasım 2026’da dört ülkede 2.500’den fazla alışveriş yapan kişiyle yaptığı ankette, katılımcıların **%31’i** kişisel bir AI agent denediğini söyledi. Kişisel agent kullananların **%28’i** ona günde birden çok kez görev veriyor. [Salesforce tüketici araştırması](https://www.salesforce.com/news/stories/ai-first-holiday/)
+Salesforce’un Kasım 2026’da dört ülkede 2.500’den fazla alışveriş yapan kişiyle yaptığı ankette, kişisel AI agent kullananların **%19’u** agent’ını siparişi tamamlama adımında kullandığını söyledi. [Salesforce tüketici araştırması](https://www.salesforce.com/news/stories/ai-first-holiday/)
 
 <details>
 <summary><strong>Günlük kullanımdan satın almaya</strong></summary>
 
 - **%25’in üzerinde** · Meta, 2026 üçüncü çeyrek görüşmesinde Muse’un haftalık aktif kullanıcıları arasında alışveriş özelliğinin kullanım oranını açıkladı. [Meta çeyrek sonuçları görüşmesi, s. 8](https://s21.q4cdn.com/399680738/files/content_files/META-Q3-2026-Earnings-Call-Transcript.pdf#page=8)
-- **%19** · Salesforce anketindeki kişisel agent kullanıcıları arasında agent’ını siparişi tamamlama adımında kullandığını söyleyenlerin oranı. [Salesforce tüketici araştırması](https://www.salesforce.com/news/stories/ai-first-holiday/)
+- Ankete katılanların **%31’i** kişisel bir AI agent denediğini söyledi. Kişisel agent kullananların **%28’i** ona günde birden çok kez görev veriyor. [Salesforce tüketici araştırması](https://www.salesforce.com/news/stories/ai-first-holiday/)
 
 </details>
 
