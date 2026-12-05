@@ -56,13 +56,13 @@ function compareOffers(quotes, capMicro, maxDeliverySeconds) {
 }
 
 function noOfferMessage(lowest) {
-  return lowest === null ? "No matching offer is available for this request."
-    : `Over budget. Lowest total: ${money(lowest)} test USDC including fees.`;
+  return lowest === null ? "Neither store can meet this request. Check the item or delivery deadline and compare again."
+    : `No offer fits your budget. The lowest total is ${money(lowest)} test USDC, including fees.`;
 }
 
 function selectionReason(best, eligible) {
   const other = eligible.find(q => q.sellerId !== best.sellerId);
-  if (!other) return "This is the only eligible offer within your budget.";
+  if (!other) return "It’s the only offer that fits your budget and request.";
   const seconds = other.etaSeconds - best.etaSeconds;
   const difference = quoteTotal(best) - quoteTotal(other);
   if (seconds === 0) return difference === 0 ? "Both offers have the same total and delivery estimate."
@@ -205,7 +205,7 @@ function AgentPrompt({ text }) {
   const [feedback, setFeedback] = useState("");
   async function copyPrompt() {
     try {
-      await navigator.clipboard.writeText(`${text} Use https://oldubitti.solodot.io/#demo to compare only.`);
+      await navigator.clipboard.writeText(`${text} Use https://oldubitti.solodot.io/try to compare only.`);
       setFeedback("copied");
     } catch {
       setFeedback("select the request to copy it");
@@ -213,9 +213,9 @@ function AgentPrompt({ text }) {
   }
   return (
     <details className="agent-prompt">
-      <summary>ask your agent</summary>
+      <summary>Compare using your own agent</summary>
       <blockquote>{text || "Edit the request to enter valid requirements and a budget up to 10 test USDC."}</blockquote>
-      <button type="button" className="text-button" disabled={!text} onClick={copyPrompt}>copy prompt</button>
+      <button type="button" className="text-button" disabled={!text} onClick={copyPrompt}>Copy request</button>
       <span className="copy-note" role="status">{feedback}</span>
     </details>
   );
@@ -232,9 +232,11 @@ export default function TryPage() {
   const [busy, setBusy] = useState(""),
     [error, setError] = useState(""),
     [visibleMs, setVisibleMs] = useState(null);
+  const [quoteError, setQuoteError] = useState("");
   const [showInvite, setShowInvite] = useState(false);
   const [invite, setInvite] = useState("");
   const sessionRequest = useRef(null);
+  const budgetInput = useRef(null);
   const needsLocalSession = !HOSTED && !session;
 
   const refreshSession = useCallback(() => {
@@ -358,12 +360,12 @@ export default function TryPage() {
           ? normalizeRequirements(requirements)
           : readRequest(request);
       } catch (e) {
-        setError(e.message);
+        setQuoteError(e.message);
         throw e;
       }
       setBusy("quotes");
       setQuotes([]);
-      setError("");
+      setQuoteError("");
       try {
         if (needsLocalSession) await refreshSession();
         const data = await api("/api/quotes", { requirements: normalized });
@@ -371,7 +373,7 @@ export default function TryPage() {
         setQuotes(data.quotes || []);
         return data;
       } catch (e) {
-        setError(e.message);
+        setQuoteError(e.message);
         throw e;
       } finally {
         setBusy("");
@@ -507,6 +509,7 @@ export default function TryPage() {
       setVisibleMs(null);
       setQuotes([]);
       setError("");
+      setQuoteError("");
     });
   };
 
@@ -599,7 +602,8 @@ export default function TryPage() {
     try {
       await api("/api/activate", {token:invite.trim()});
       setInvite("");
-      location.replace("/try#payment");
+      await sessionRequest.current?.catch(() => {});
+      await refreshSession();
     } catch (e) {
       setError(e.message);
     } finally { setBusy(""); }
@@ -631,6 +635,11 @@ export default function TryPage() {
     : busy === "purchase" ? "Submitting order…"
     : active ? "Order status pending" : null;
   const sellerName = (id) => (id === "A" ? "Hızlı Hat" : "Ekonomik Hat");
+  const validCap = validBudget(cap);
+  const canUseMinimum = !active && validCap && lowest !== null && lowest <= 10_000_000;
+  const canCheckOut = HOSTED
+    ? session?.canPurchase && (session.ready || intent?.taskId)
+    : session?.ready;
   function offerReason(id, record) {
     if (!record) return "No offers requested yet.";
     const q = record.quote;
@@ -644,7 +653,7 @@ export default function TryPage() {
       return "The seller closed the reservation.";
     if (selected?.sellerId === id) {
       if (id === "B" && a?.status === "rejected")
-        return "Selected after seller A declined.";
+        return "Selected after Hızlı Hat declined.";
       if (
         id === "B" &&
         (aQuote?.rejection === "budget exceeded or invalid amount" ||
@@ -652,7 +661,7 @@ export default function TryPage() {
             aQuote.quote.sellerNet + aQuote.quote.platformFee >
               cap * 1_000_000))
       )
-        return "Selected because seller A exceeded your budget.";
+        return "Selected because Hızlı Hat was over budget.";
       return "Fastest eligible offer within your budget.";
     }
     if (
@@ -673,7 +682,7 @@ export default function TryPage() {
     if (record.rejection || q?.unavailable || !Number.isFinite(q?.sellerNet))
       return "Could not verify this offer.";
     if (id === "B" && a?.status === "pending")
-      return "Seller A’s response is unclear. No order was placed with B.";
+      return "Still waiting for Hızlı Hat’s response.";
     if (selected) return "Another offer was selected.";
     if (!order && prompt) {
       if (eligiblePreviews[0]?.sellerId === id) return "Fastest within budget";
@@ -684,7 +693,7 @@ export default function TryPage() {
   function updateField(key, value) {
     setRequest((previous) => ({ ...previous, [key]: value }));
     setQuotes([]);
-    setError("");
+    setQuoteError("");
   }
   function constraintSummary(raw) {
     try {
@@ -696,8 +705,8 @@ export default function TryPage() {
             ? "Germany"
             : k === "dataGB"
               ? v + " GB"
-              : k === "days"
-                ? v + " days"
+            : k === "days"
+                ? v + (v === 1 ? " day" : " days")
                 : k + " = " + String(v),
         )
         .join(" · ");
@@ -711,23 +720,34 @@ export default function TryPage() {
       <section id="demo" className="demo" aria-labelledby="demo-title">
         <header className="intro">
           <h1 id="demo-title">try the demo</h1>
-          <p className="demo-item">{request.description}</p>
-          <p className="demo-terms">{constraintSummary(request.constraints)}</p>
+          <p className="intro-copy">See which seller can deliver fastest within your budget. Comparing offers is free and works without a wallet.</p>
         </header>
         <div className="demo-body">
-          <div className="budget-controls">
-            <label htmlFor="budget-limit">Budget limit <small>· test USDC</small>
-              <input id="budget-limit" aria-label="Budget limit" aria-invalid={!validBudget(cap)} aria-describedby="budget-hint" type="number" min="0.000001" max="10" step="0.000001" value={cap} disabled={active || !!busy} onChange={e => setCap(e.target.value)} />
-            </label>
-            <button className="quote-action" disabled={!!busy || active || !prompt} onClick={() => quote().catch(() => {})}>
-              {busy === "quotes" ? "getting offers…" : records.length ? "refresh offers" : "compare offers"} <span aria-hidden="true">→</span>
-            </button>
-          </div>
-          <p id="budget-hint" className={validBudget(cap) ? "compare-hint" : "error"}>
-            {validBudget(cap) ? "Compare both demo stores for free. Change the budget to see which offers fit." : "Enter a budget above 0 and up to 10 test USDC, with up to six decimal places."}
-          </p>
+          <section className="demo-request" aria-labelledby="request-title">
+            <p className="demo-context">Simulated purchase · Test funds</p>
+            <h2 id="request-title">{request.description || "Your request"}</h2>
+            <p className="demo-terms">{constraintSummary(request.constraints)}</p>
+            {!active && <form className="compare-form" noValidate onSubmit={event => {
+              event.preventDefault();
+              if (validCap && !busy) quote().catch(() => {});
+            }}>
+              <div className="budget-controls">
+                <label htmlFor="budget-limit">Budget limit <small>· test USDC</small>
+                  <input ref={budgetInput} id="budget-limit" inputMode="decimal" aria-invalid={!validCap} aria-describedby="budget-hint" type="number" min="0.000001" max="10" step="0.000001" value={cap} disabled={!!busy} onChange={e => setCap(e.target.value)} />
+                </label>
+                <button className="quote-action" type="submit" aria-disabled={!!busy || !validCap}>
+                  {busy === "quotes" ? "Comparing…" : records.length ? "Refresh offers" : "Compare offers"} <span aria-hidden="true">→</span>
+                </button>
+              </div>
+              <p id="budget-hint" className={validCap ? "compare-hint" : "error"}>
+                {validCap ? "Up to 10 test USDC, including fees." : "Enter a budget above 0 and up to 10, with up to six decimal places."}
+              </p>
+            </form>}
+            {active && <p className="compare-hint">Budget limit <strong>{cap} test USDC</strong></p>}
+          </section>
+          {quoteError && <p className="error" role="alert">{quoteError}</p>}
           <div className="quote-decision" role="status" aria-live="polite" aria-atomic="true">
-            {orderStatus && <p className="order-summary-status">
+            {busy === "quotes" ? <p>Comparing the two demo offers…</p> : orderStatus && <p className="order-summary-status">
               {orderStatus}{delivered && orderTotal !== null && ` · ${money(orderTotal)} test USDC paid`}
             </p>}
             {bestQuote ? <>
@@ -740,81 +760,16 @@ export default function TryPage() {
             </> : !orderStatus && records.length > 0 && prompt ? <p>{noOfferMessage(lowest)}</p> : null}
             {delivered && <a className="order-summary-link" href="#delivery-and-receipt">View delivery and receipt <span aria-hidden="true">↓</span></a>}
           </div>
-        <div id="payment" className="action-area">
-          {session?.ready && !active && !quotes.length && !busy && <p className="action-note">Compare offers to see which sellers you can buy from.</p>}
-          {HOSTED && <div className="demo-balance">
-            <h3>demo payment balance</h3>
-            <p>{session?.chain?.status === "reachable"
-              ? `${money(session.free ?? session.chain.free)} available · ${money(session.reserved ?? session.chain.reserved)} reserved (test USDC)`
-              : session ? "balance temporarily unavailable" : "loading balance…"}</p>
-            <p>shared Fuji vault · funded by the demo operator</p>
-            <a className="demo-receipt" href="/spending">set up your own spending vault →</a>
-          </div>}
-          {HOSTED && showInvite && !session?.canPurchase && (
-            <form className="invite" onSubmit={activate}>
-              <label htmlFor="invite">Demo invite code</label>
-              <input id="invite" type="password" autoComplete="off" value={invite} onChange={e => setInvite(e.target.value)} />
-              <button className="primary" disabled={!invite.trim() || !!busy}>Open demo session</button>
-            </form>
+          {records.length > 0 && !bestQuote && canUseMinimum && (
+            <button className="text-button budget-suggestion" type="button" disabled={!!busy} onClick={() => {
+              setCap(String(lowest / 1_000_000));
+              budgetInput.current?.focus({ preventScroll: true });
+            }}>Set budget to {money(lowest)} test USDC</button>
           )}
-          {HOSTED && (!session?.canPurchase || (!session.ready && !intent?.taskId)) ? (
-            <p className="action-note">{session?.canPurchase
-              ? (session.reason === "agent_gas_required" ? "checkout is waiting for the operator to fund network fees."
-                : session.reason === "x402_funding_required" ? "checkout is waiting for the operator to fund the vault."
-                : "checkout is waiting for the operator to enable the agent’s spending grant.")
-              : <>{showInvite ? "enter your invitation above to use the demo budget." : <><a href="/try?rehearsal=1#payment">use a demo invite</a> to check out.</>} quotes are free.</>}</p>
-          ) : !HOSTED && !session?.ready ? (
-            <button
-              className="primary"
-              disabled={!session || !!busy}
-              onClick={() => prepare().catch(() => {})}
-            >
-              {busy === "prepare"
-                ? "Preparing vault…"
-                : "Prepare vault with 20 test USDC"}
-            </button>
-          ) : (!active || locked) && (
-            <button
-              className="primary"
-              disabled={!!busy || (!active && (!prompt || !eligiblePreviews.length))}
-              onClick={() => purchase().catch((e) => setError(e.message))}
-            >
-              {busy === "purchase"
-                ? "Checking order…"
-                : active
-                  ? "Check this order"
-                  : `Buy with a ${cap} test USDC limit`}
-            </button>
-          )}
-          {!HOSTED && <p className="action-note">
-            {session?.ready ? (
-              <>
-                Available: {money(session.free)} USDC · Reserved:{" "}
-                {money(session.reserved)} USDC
-              </>
-            ) : (
-              "The local demo vault starts with test funds."
-            )}
-          </p>}
-          {error && (
-            <p role="alert" className="error">
-              {error}
-            </p>
-          )}
-          {active && (
-            <button
-              className="text-button new-task"
-              onClick={newTask}
-              disabled={locked || !!busy}
-            >
-              Start a new task
-            </button>
-          )}
-        </div>
         <div className="offers" aria-label="Seller offers">
         {records.length > 0 && <table className="offer-comparison">
-          <caption>seller offers</caption>
-          <thead><tr><th scope="col">seller</th><th scope="col">total incl. fees<br />(test USDC)</th><th scope="col">est. delivery</th></tr></thead>
+          <caption>Seller offers <span>· totals include fees</span></caption>
+          <thead><tr><th scope="col">Seller</th><th scope="col">Test USDC</th><th scope="col">Est. delivery</th></tr></thead>
           <tbody>{["A", "B"].map(id => {
             const record = records.find(r => r.sellerId === id);
             const q = record?.quote;
@@ -836,8 +791,50 @@ export default function TryPage() {
           </p>
         )}
         </div>
+        <section id="payment" className="action-area" aria-label="Demo checkout">
+          {HOSTED && !session?.canPurchase && (
+            <details className="checkout-details" open={showInvite || undefined}>
+              <summary>Use a demo invite</summary>
+              <p className="action-note">An invitation lets you use the shared test budget to try checkout and see a simulated delivery.</p>
+              <form className="invite" onSubmit={activate}>
+                <label htmlFor="invite">Demo invite code</label>
+                <input id="invite" type="password" autoComplete="off" value={invite} onChange={e => setInvite(e.target.value)} />
+                <button className="primary" type="submit" disabled={!invite.trim() || !!busy}>
+                  {busy === "invite" ? "Checking invite…" : "Unlock demo checkout"}
+                </button>
+              </form>
+            </details>
+          )}
+          {HOSTED && session?.canPurchase && !session.ready && !intent?.taskId && (
+            <p className="action-note">{session.reason === "agent_gas_required" ? "The demo operator needs to add test AVAX for network fees."
+              : session.reason === "x402_funding_required" ? "The demo operator needs to add test USDC to the shared vault."
+              : "The demo operator needs to enable spending for this session."}</p>
+          )}
+          {!HOSTED && !session?.ready && bestQuote && !active && (
+            <button className="primary" type="button" disabled={!session || !!busy} onClick={() => prepare().catch(() => {})}>
+              {busy === "prepare" ? "Preparing checkout…" : "Enable local test checkout"}
+            </button>
+          )}
+          {canCheckOut && ((bestQuote && !active) || locked) && (
+            <div className="checkout-action">
+              <button className="quote-action" type="button" disabled={!!busy}
+                onClick={() => purchase().catch((e) => setError(previous => previous || e.message))}>
+                {busy === "purchase" ? "Checking order…" : active ? "Check this order" : `Buy with up to ${cap} test USDC`}
+              </button>
+              {!active && <p className="action-note">Uses the demo budget on {HOSTED ? "Avalanche Fuji" : "the local test network"}. Delivery is simulated.</p>}
+            </div>
+          )}
+          {error && <p role="alert" className="error">{error}</p>}
+          {active && !locked && <button className="text-button new-task" type="button" onClick={newTask} disabled={!!busy}>Start a new task</button>}
+          {HOSTED && session?.canPurchase && <details className="checkout-details demo-balance">
+            <summary>Shared demo balance</summary>
+            <p>{session.chain?.status === "reachable"
+              ? `${money(session.free ?? session.chain.free)} available · ${money(session.reserved ?? session.chain.reserved)} reserved (test USDC)`
+              : "Balance temporarily unavailable"}</p>
+          </details>}
+        </section>
           <details className="brief">
-            <summary>edit request</summary>
+            <summary>Customize request</summary>
           <div className="field-title">
             <label htmlFor="description">Product or service</label>
             <button
@@ -847,7 +844,7 @@ export default function TryPage() {
               onClick={() => {
                 setRequest(formFromRequirements(ESIM_PRESET));
                 setQuotes([]);
-                setError("");
+                setQuoteError("");
               }}
             >
               Use the Germany eSIM example
@@ -889,7 +886,7 @@ export default function TryPage() {
           </div>
           <details className="conditions">
             <summary>
-              Requirements{" "}
+              Advanced requirements{" "}
               <span>{constraintSummary(request.constraints)}</span>
             </summary>
             <label htmlFor="constraints">
@@ -909,7 +906,7 @@ export default function TryPage() {
         </details>
         <AgentPrompt key={prompt} text={prompt} />
         {(!HOSTED || session?.presenter) && <details className="settings">
-          <summary>demo settings</summary>
+          <summary>Demo test scenarios</summary>
           <div className="settings-content">
             <label htmlFor="scenario">Seller response</label>
             <select
@@ -927,7 +924,7 @@ export default function TryPage() {
             <p>An unknown seller response keeps the original order open.</p>
           </div>
         </details>}
-        {!order && <a className="demo-receipt" href="https://testnet.snowtrace.io/tx/0xbb0c58b05b9c77b0a028ffd8d142dde66a5778ffc4b2ca214b389f1ecfe90fb1" target="_blank" rel="noreferrer">Fuji receipt · shared demo vault rehearsal ↗</a>}
+        {!order && <a className="demo-receipt" href="https://testnet.snowtrace.io/tx/0xbb0c58b05b9c77b0a028ffd8d142dde66a5778ffc4b2ca214b389f1ecfe90fb1" target="_blank" rel="noreferrer">View sample receipt · shared demo vault rehearsal ↗</a>}
         {order && <section id="delivery-and-receipt" className="result" aria-labelledby="result-title" tabIndex={-1}>
         <div className="section-header">
           <div>

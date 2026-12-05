@@ -53,6 +53,9 @@
 }
 
 .product-shell .guide-content { min-width: 0; overflow-wrap: anywhere; }
+.product-shell .guide-row h2[id] { scroll-margin-top: 24px; }
+.product-shell .guide-jumps { gap: 0 16px; margin-top: 8px; }
+.product-shell .guide-disclosure summary { min-height: 44px; padding-block: 11px; color: var(--action); }
 
 .product-shell.guide .guide-step p,
 .product-shell.guide .guide-methods {
@@ -87,7 +90,7 @@
 .product-shell .reference-links a {
   display: inline-flex;
   align-items: center;
-  min-height: 42px;
+  min-height: 44px;
 }
 
 @media (min-width: 620px) {

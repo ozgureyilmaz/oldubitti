@@ -17,23 +17,41 @@ export default function SellPage() {
       <ProductNav active="sell" />
       <header className="intro guide-intro">
         <h1>sell with oldubitti</h1>
-        <p className="intro-copy">Let a personal agent request a price, reserve one product and collect delivery from your store. We help you connect your first product and run a test order together on Avalanche Fuji.</p>
+        <div>
+          <p className="intro-copy">Let AI agents buy from your store. Start with one product and we’ll help you connect it and verify a test order on Avalanche Fuji.</p>
+          <div className="intro-actions">
+            <a className="connect-action" href="#merchant-contact">Start an integration <span aria-hidden="true">→</span></a>
+            <a href="/try">See how buyers compare offers</a>
+          </div>
+        </div>
       </header>
+
+      <section className="guide-step product-guide guide-row" aria-labelledby="merchant-contact">
+        <h2 id="merchant-contact">arrange your first test order</h2>
+        <div className="guide-content">
+          <p>Send us your store URL and the product you want to test. We’ll set up your test seller together.</p>
+          <div className="source-links"><a href={`mailto:${contact}?subject=${subject}&body=${body}`}>Email your store and product →</a><span>{contact}</span></div>
+        </div>
+      </section>
 
       <section className="guide-step product-guide guide-row" aria-labelledby="merchant-start">
         <h2 id="merchant-start">try the reference merchant</h2>
         <div className="guide-content">
-          <p>The example store sells a simulated eSIM. Run its tests from a local checkout with Node.js 22.13 or later and pnpm 10.23.0.</p>
-          <pre className="guide-code"><code>{`git clone https://github.com/ozgureyilmaz/oldubitti.git
+          <p>The example store sells a simulated eSIM. Use the merchant reference for wallet, storage and local setup.</p>
+          <ul className="reference-links"><li><a href={merchant}>Open the merchant reference</a></li></ul>
+          <details className="guide-disclosure">
+            <summary>Run the store tests locally</summary>
+            <p>Requires Node.js 22.13 or later and pnpm 10.23.0.</p>
+            <pre className="guide-code"><code>{`git clone https://github.com/ozgureyilmaz/oldubitti.git
 cd oldubitti
 pnpm install --frozen-lockfile
 pnpm --filter @oldubitti/merchant test`}</code></pre>
-          <p>The tests exercise quoting, reservation and delivery. To run the store as a local service, follow the wallet, storage and environment setup in the <a href={merchant}>merchant reference</a>.</p>
+          </details>
         </div>
       </section>
 
       <section className="guide-step product-guide guide-row" aria-labelledby="merchant-adapter">
-        <h2 id="merchant-adapter">connect one product</h2>
+        <h2 id="merchant-adapter">what your store needs to do</h2>
         <div className="guide-content">
           <ol className="guide-methods">
             <li><strong>quote.</strong> Match the buyer’s requirements to your inventory. Sign an offer with the price, fees, delivery estimate and expiry.</li>
@@ -43,13 +61,6 @@ pnpm --filter @oldubitti/merchant test`}</code></pre>
         </div>
       </section>
 
-      <section className="guide-step product-guide guide-row" aria-labelledby="merchant-contact">
-        <h2 id="merchant-contact">arrange your first test order</h2>
-        <div className="guide-content">
-          <p>Send your store URL and one product you want to try. We’ll review the adapter, configure your test seller and verify the first order with you.</p>
-          <div className="source-links"><a href={`mailto:${contact}?subject=${subject}&body=${body}`}>request an integration →</a><span>{contact}</span></div>
-        </div>
-      </section>
     </main>
   );
 }

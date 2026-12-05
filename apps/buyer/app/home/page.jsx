@@ -18,13 +18,13 @@ export default function HomePage() {
           <p className="lede">give your agent a budget and a deadline.</p>
         </div>
         <div className="hero-description">
-          <p className="intro-copy">Tell your personal agent what to buy. Oldubitti compares sellers and completes one authorized purchase in USDC on Avalanche Fuji.</p>
-          <p className="home-proof">In one personal vault rehearsal, Grok Bot reported simulated eSIM delivery in ~27 seconds. The vault paid 9.50 test USDC. <a href={settlement} target="_blank" rel="noreferrer">View personal vault Fuji receipt ↗</a></p>
+          <p className="intro-copy">Tell your AI agent what you need, what you can spend and when you need it. Oldubitti compares sellers and lets your agent pay for one order within the limits you approve.</p>
           <div className="intro-actions">
-            <a className="connect-action" href="/try">try the demo <span aria-hidden="true">→</span></a>
+            <a className="connect-action" href="/try">compare demo offers <span aria-hidden="true">→</span></a>
             <a href="/connect">connect your agent</a>
             <a href="/sell">sell with oldubitti</a>
           </div>
+          <p className="home-proof">In a personal vault rehearsal, Grok Bot reported simulated eSIM delivery in ~27 seconds. The vault paid 9.50 test USDC. <a href={settlement} target="_blank" rel="noreferrer">View personal vault Fuji receipt ↗</a></p>
         </div>
       </header>
 

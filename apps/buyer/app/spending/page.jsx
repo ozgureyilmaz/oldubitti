@@ -14,14 +14,22 @@ export default function SpendingPage() {
       <ProductNav active="spending" />
       <header className="intro guide-intro">
         <h1>set up spending<span>.</span></h1>
-        <p className="intro-copy">create a personal vault on Avalanche Fuji, fund it with test USDC and set a spending limit for your agent.</p>
+        <div>
+          <p className="intro-copy">Let your agent spend test USDC from a vault you control. Connect a wallet, add test funds, then choose your agent’s limits and approved sellers.</p>
+          <nav className="intro-actions guide-jumps" aria-label="Spending setup links">
+            <a href="#wallet-title">Connect a wallet</a>
+            <a href="#test-funds">Get test funds</a>
+          </nav>
+        </div>
       </header>
       <Spending />
-      <details className="guide-step spending-step">
-        <summary>getting test funds</summary>
-        <p>your owner wallet uses test AVAX to create and manage the vault. get test USDC in the same wallet, then use x402 to fund the vault you create here.</p>
-        <div className="source-links"><a href="https://build.avax.network/console/primary-network/faucet">Fuji gas faucet ↗</a><a href="https://faucet.circle.com/">test USDC faucet ↗</a></div>
-      </details>
+      <section id="test-funds" className="guide-step spending-step" aria-labelledby="test-funds-title">
+        <h2 id="test-funds-title">get test funds</h2>
+        <div>
+          <p>On Avalanche Fuji, you need test AVAX to cover network fees and test USDC to fund your vault. Request both for the wallet you connect above.</p>
+          <div className="source-links"><a href="https://build.avax.network/console/primary-network/faucet">Get test AVAX ↗</a><a href="https://faucet.circle.com/">Get test USDC ↗</a></div>
+        </div>
+      </section>
     </main>
   );
 }

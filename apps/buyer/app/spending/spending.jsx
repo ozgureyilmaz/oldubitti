@@ -316,20 +316,20 @@ export default function Spending() {
   const updateGrant=(field,value)=>setGrant(previous=>({...previous,[field]:value}));
   return <>
     <section className="guide-step spending-step" aria-labelledby="wallet-title">
-      <h2 id="wallet-title">wallet</h2>
+      <h2 id="wallet-title">{owner ? "connected wallet" : "connect your wallet"}</h2>
       {owner && <p className="wallet-value"><code>{owner}</code></p>}
       <div className="spending-actions">
         {wallets.length===0 && <div className="wallet-fallback">
-          <p>Open this page in a browser with an Ethereum wallet to set up spending.</p>
-          <a className="connect-action" href="/try">try the demo without a wallet →</a>
+          <p>Open this page in a browser with an Ethereum wallet, such as MetaMask, to set up spending. You can still compare demo offers here.</p>
+          <a className="connect-action" href="/try">Compare offers without a wallet →</a>
         </div>}
         {wallets.filter(entry=>!owner || entry.provider!==provider).map((entry,index)=>
-          <button key={index} type="button" disabled={!!busy} onClick={()=>run("connect",()=>connect(entry))}>connect {entry.name}</button>
+          <button className={!owner ? "spending-primary" : undefined} key={index} type="button" disabled={!!busy} onClick={()=>run("connect",()=>connect(entry))}>Connect {entry.name}</button>
         )}
         {owner && chain!==FUJI_ID && <button type="button" disabled={!!busy} onClick={()=>run("network",async ()=>{
           await switchToFuji(provider);
           setWallet(await currentWallet(provider));
-        })}>switch to Fuji</button>}
+        })}>Switch to Avalanche Fuji</button>}
         {ready && <span className="spending-muted">Avalanche Fuji · 43113</span>}
       </div>
     </section>
@@ -355,17 +355,20 @@ export default function Spending() {
             {!pending.hash && <button type="button" disabled={!!busy} onClick={()=>run("wallet request",resetDismissed)}>i dismissed the wallet request</button>}
           </div>
         </div>}
-        <form onSubmit={event=>{
-          event.preventDefault();
-          run("vault",async ()=>{await storeVault(candidate,owner);setNotice({text:"personal vault verified."});});
-        }}>
-          <label>existing vault address<input value={candidate} onChange={event=>setCandidate(event.target.value)} placeholder="0x…" autoComplete="off" disabled={disabled} /></label>
-          <div className="spending-actions">
-            <button type="submit" disabled={disabled || !candidate.trim()}>verify vault</button>
-            {!vault && <button type="button" disabled={disabled} onClick={()=>run("deployment",()=>transact("deployment",{data:deploymentData(owner)}))}>create personal vault</button>}
-            {vault && <button type="button" disabled={!!busy} onClick={()=>run("vault balance",()=>storeVault(vault.address,owner))}>refresh balance</button>}
-          </div>
-        </form>
+        <div className="spending-actions">
+          {!vault && <button className="spending-primary" type="button" disabled={disabled} onClick={()=>run("deployment",()=>transact("deployment",{data:deploymentData(owner)}))}>Create personal vault</button>}
+          {vault && <button type="button" disabled={!!busy} onClick={()=>run("vault balance",()=>storeVault(vault.address,owner))}>Refresh balance</button>}
+        </div>
+        <details className="guide-disclosure">
+          <summary>{vault ? "Use a different vault" : "Already have a vault?"}</summary>
+          <form onSubmit={event=>{
+            event.preventDefault();
+            run("vault",async ()=>{await storeVault(candidate,owner);setNotice({text:"Personal vault verified."});});
+          }}>
+            <label>Existing vault address<input value={candidate} onChange={event=>setCandidate(event.target.value)} placeholder="0x…" autoComplete="off" disabled={disabled} /></label>
+            <div className="spending-actions"><button type="submit" disabled={disabled || !candidate.trim()}>Verify vault</button></div>
+          </form>
+        </details>
         {vault && <>
           <dl className="vault-values">
             <div><dt>vault</dt><dd><a href={`${EXPLORER}/address/${vault.address}`} target="_blank" rel="noreferrer"><code>{vault.address}</code></a></dd></div>
@@ -382,21 +385,21 @@ export default function Spending() {
             </dl>
           </details>
         </>}
-        <p className="spending-muted">the <a href={`${EXPLORER}/address/${DEMO_VAULT}`}>shared demo vault</a> has a separate balance. public merchant quotes are previews. invited checkout uses the shared demo vault. give your own agent a grant to use your personal vault with signed seller quotes.</p>
+        <p className="spending-muted">Invited checkout on Try uses the <a href={`${EXPLORER}/address/${DEMO_VAULT}`}>shared demo vault</a>. Your personal vault is for purchases by the agent you approve here.</p>
       </section>
 
       {vault && <>
         <section className="guide-step spending-step" aria-labelledby="fund-title">
-          <h2 id="fund-title">fund with x402</h2>
-          <p>send test USDC from this wallet to your personal vault. review the token, recipient and amount in your wallet.</p>
+          <h2 id="fund-title">add test USDC</h2>
+          <p>Fund this vault from your connected wallet using x402. Review the amount and recipient in your wallet before signing.</p>
           <form onSubmit={event=>{event.preventDefault();run("funding",topUp);}}>
             <label>amount in test USDC<input inputMode="decimal" value={currentFunding ? formatUnits(BigInt(funding.amount),6) : fundAmount} onChange={event=>setFundAmount(event.target.value)} disabled={disabled || !!funding} /></label>
-            <div className="spending-actions"><button type="submit" disabled={disabled}>{currentFunding ? "check or retry funding" : "review x402 funding"}</button></div>
+            <div className="spending-actions"><button className="spending-primary" type="submit" disabled={disabled}>{currentFunding ? "Check or retry funding" : "Review funding"}</button></div>
           </form>
         </section>
 
         <section className="guide-step spending-step" aria-labelledby="grant-title">
-          <h2 id="grant-title">agent grant</h2>
+          <h2 id="grant-title">set agent spending limits</h2>
           {activeGrant ? <>
             <dl className="vault-values">
               <div><dt>status</dt><dd>{activeGrant.revoked ? "revoked" : activeGrant.active ? "active" : "expired"}</dd></div>
@@ -407,8 +410,8 @@ export default function Spending() {
               <div><dt>enabled demo sellers</dt><dd>{SELLERS.filter((seller,index)=>same(seller.payout,activeGrant.payouts[index])).map(seller=>seller.label).join(", ") || "none"}</dd></div>
             </dl>
             {!activeGrant.revoked && <button type="button" disabled={disabled} onClick={()=>run("grant revocation",()=>write("grant revocation","revokeGrant"))}>revoke grant</button>}
-          </> : <p>this vault has no grant.</p>}
-          <p className="spending-muted">enter your agent’s own signing wallet address. that wallet needs Fuji test AVAX for reserve and settlement transactions.</p>
+          </> : <p>No agent has spending permission yet.</p>}
+          <p className="spending-muted">Enter your agent’s wallet address. Set how much it can spend on one order, the total it can spend and when permission expires. The agent wallet needs test AVAX for network fees.</p>
           <form onSubmit={createGrant}>
             <label>agent wallet address<input value={grant.agent} onChange={event=>updateGrant("agent",event.target.value)} placeholder="0x…" autoComplete="off" required disabled={disabled} /></label>
             <div className="spending-grid">
@@ -426,7 +429,7 @@ export default function Spending() {
             {activeGrant && !activeGrant.revoked && <p className="spending-muted">a new grant revokes the existing one. its remaining reservations can then be released by task id.</p>}
             <div className="spending-actions">
               <button type="button" disabled={disabled || !owner} onClick={()=>updateGrant("agent",owner)}>use connected address</button>
-              <button type="submit" disabled={disabled}>{activeGrant ? "review replacement grant" : "review grant"}</button>
+              <button className="spending-primary" type="submit" disabled={disabled}>{activeGrant ? "Review replacement permission" : "Review spending permission"}</button>
             </div>
           </form>
           <p className="spending-muted"><a href="/agents/personal-spending.md">agent integration ↗</a></p>

@@ -10,13 +10,18 @@
 .spending-step label input { margin: 4px 0; }
 .spending-step button {
   padding: 8px 12px;
-  min-height: 40px;
+  min-height: 44px;
   border-radius: 6px;
   border: 1px solid #b4c6db;
   background: white;
   font-weight: 400;
 }
-.spending-step button:hover:enabled { background: var(--blue-surface); }
+.spending-step .spending-primary { background: var(--action); border-color: var(--action); color: white; }
+.spending #wallet-title, .spending #test-funds { scroll-margin-top: 24px; }
+@media (hover: hover) {
+  .spending-step button:hover:enabled { background: var(--blue-surface); }
+  .spending-step .spending-primary:hover:enabled { background: var(--action-hover); }
+}
 .spending-actions { display: flex; gap: 8px 12px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
 .spending-muted { color: var(--sub); }
 .spending-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 6px 0; }

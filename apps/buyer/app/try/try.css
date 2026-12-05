@@ -8,13 +8,31 @@
 
 .try-shell .demo .intro { padding: 0; }
 .try-shell .demo-body { min-width: 0; }
-.try-shell .demo-item { margin-top: 15px; font-size: 18px; }
-.try-shell .demo-terms { margin-top: 3px; color: var(--sub); font-size: 15px; }
+.try-shell .intro-copy { margin-top: 12px; }
+.demo-request {
+  padding: clamp(15px, 2.8vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--blue-surface);
+}
+.demo-context, .demo-terms { color: var(--sub); font-size: 14px; }
+.demo-request h2 {
+  margin-top: 5px;
+  font-size: clamp(22px, 3vw, 30px);
+  line-height: 1.15;
+  letter-spacing: -.038em;
+  overflow-wrap: anywhere;
+}
+.demo-terms { margin-top: 4px; overflow-wrap: anywhere; }
 
-.budget-controls { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px; }
+.budget-controls { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px 12px; }
+.demo-request .compare-form { margin-top: 16px; }
 .budget-controls label { font-size: 15px; }
 .budget-controls input { display: block; max-width: 140px; margin-top: 6px; min-height: 44px; }
 .try-shell .budget-controls .quote-action { min-width: 0; }
+.try-shell .quote-action[aria-disabled="true"] { opacity: .65; cursor: default; }
+.try-shell .quote-action[aria-disabled="true"]:active { transform: none; box-shadow: none; }
+.try-shell .demo-request .compare-hint { margin: 8px 0 0; }
 
 .quote-decision:not(:empty) {
   margin-top: 20px;
@@ -27,6 +45,7 @@
 .quote-decision .selection-reason { margin-top: 5px; color: var(--ink); }
 .quote-decision .order-summary-status { color: var(--action); }
 .quote-decision .order-summary-link { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; color: var(--action); }
+.budget-suggestion { min-height: 44px; margin-top: 4px; color: var(--action); }
 #delivery-and-receipt { scroll-margin-top: 16px; }
 .try-shell .result .section-header p { font-size: 14px; }
 
@@ -37,10 +56,28 @@
 
 .try-shell .agent-prompt blockquote { max-width: 50ch; margin-block: 7px 11px; padding-left: 12px; border-left: 2px solid #adc7e8; }
 .try-shell .agent-prompt .text-button { color: var(--action); }
-.try-shell .compare-hint { margin-top: 16px; }
+.try-shell .offer-comparison { margin-top: 20px; }
+.try-shell .offer-comparison caption span { color: var(--sub); font-size: 13px; }
 .try-shell .offer-comparison th,
-.try-shell .offer-comparison td { border-color: var(--line); }
+.try-shell .offer-comparison td { padding-inline: 4px; border-color: var(--line); }
+.try-shell .offer-comparison th:first-child { padding-inline-start: 0; }
+.try-shell .offer-comparison td { white-space: nowrap; }
 .try-shell .offer-comparison a { color: var(--action); }
+
+.try-shell .action-area:not(:empty) { margin-block: 16px; }
+.checkout-action { padding-block: 6px; }
+.checkout-action .quote-action { min-width: 0; }
+.checkout-details[open] { padding-bottom: 9px; }
+.try-shell .demo-body summary {
+  min-height: 44px;
+  padding-block: 11px;
+  color: var(--action);
+}
+.try-shell .demo-body > .brief,
+.try-shell .demo-body > .agent-prompt,
+.try-shell .demo-body > .settings { margin-block: 0; border-top: 1px solid var(--line); }
+.try-shell .invite { margin: 12px 0 0; }
+.try-shell .invite input { margin-block: 4px; }
 
 .try-shell .primary,
 .try-shell input,
@@ -63,4 +100,6 @@
 
 @media (max-width: 380px) {
   .try-shell .field-title { flex-wrap: wrap; gap: 4px; }
+  .budget-controls label { width: 100%; }
+  .budget-controls input { max-width: none; }
 }

@@ -16,6 +16,8 @@
 .connect-copy blockquote { font-size: 16px; line-height: 1.45; }
 .connect-url { display: block; font-size: 14px; }
 .connect-copy .quote-action { min-width: 0; }
+.connect-copy .request-preview { margin-top: 8px; }
+.request-preview summary { min-height: 44px; padding-block: 11px; color: var(--action); }
 .connect-endpoint { margin-bottom: 18px; }
 .connect-instruction { color: var(--sub); }
 .connect-result a { display: inline-block; margin-top: 10px; font-size: 14px; }
@@ -30,7 +32,7 @@
 }
 
 .product-shell .client-switch button {
-  min-height: 42px;
+  min-height: 44px;
   margin: 0 0 -1px;
   padding: 7px 2px;
   color: var(--sub);
