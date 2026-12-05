@@ -13,7 +13,7 @@ give your personal agent a budget and a deadline. oldubitti compares sellers and
 | **Short description** | Oldubitti helps personal AI agents complete urgent purchases within a budget and deadline, with one USDC payment per order on Avalanche. |
 | **Repository** | [Public GitHub repository](https://github.com/ozgureyilmaz/oldubitti) |
 | **Live demo** | [Buyer](https://oldubitti.solodot.io/) · [Hızlı Hat](https://hizli-hat.solodot.workers.dev/) · [Ekonomik Hat](https://ekonomik-hat.solodot.workers.dev/) |
-| **Demo video** | Pending recording |
+| **Demo video** | [Watch the 2:30 demo on YouTube](https://youtu.be/l7YuMI49M14) |
 | **Pitch deck** | N/A |
 | **Network** | OldubittiVault deployed on Avalanche Fuji (43113). Integration tests use a private Anvil node with the same chain ID. |
 | **L1 bonus claimed** | No |
